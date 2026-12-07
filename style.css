@@ -315,3 +315,139 @@ body.auth-page {
   font-size: 0.875rem;
 }
 /**/
+
+/*UPCOMING MATCH PAGE*/
+body.upcoming-page {
+  background-color: #faf9fc;
+  color: #1e1b4b;
+}
+
+.today-banner {
+  background: linear-gradient(125deg, #491071 0%, #14111d 100%);
+  color: #ffffff;
+  border-bottom: 4px solid #2c105c;
+}
+
+.today-tag {
+  background-color: #198754;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.85rem;
+  border-radius: 4px;
+}
+
+.today-meta {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.club-crest {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+}
+
+.crest-si260 { background-color: #5b21b6; }
+.crest-si261 { background-color: #198754; }
+.crest-si262 { background-color: #6d28d9; }
+.crest-si263 { background-color: #157347; }
+
+.vs-label {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  color: #ffffff;
+}
+
+.kickoff-time {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.fixture-filter.active {
+  background-color: #4B0082 !important;
+  border-color: #4B0082 !important;
+  color: #ffffff !important;
+}
+
+.fixture-list {
+  background-color: #ffffff;
+  border: 1px solid #e6e0f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fixture-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #efeaf7;
+  transition: background-color 0.15s ease;
+}
+
+.fixture-row:last-child {
+  border-bottom: none;
+}
+
+.fixture-row:hover {
+  background-color: #957cba;
+}
+
+.fixture-teams {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.fixture-vs {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.fixture-sport {
+  min-width: 150px;
+}
+
+.fixture-when {
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575.98px) {
+  .club-crest {
+    width: 68px;
+    height: 68px;
+    font-size: 1rem;
+  }
+
+  .kickoff-time {
+    font-size: 1rem;
+  }
+
+  .vs-label {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.7rem;
+  }
+}
+/**/
