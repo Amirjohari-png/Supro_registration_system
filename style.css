@@ -449,54 +449,5 @@ body.upcoming-page {
     font-size: 0.75rem;
     padding: 0.25rem 0.7rem;
   }
-
-    /*admin punya css*/
-     body {
-      background-color: #f8f9fa;
-    }
-
-    .top-navbar {
-      background-color: #4B0082;
-    }
-
-    .top-navbar .btn-outline-light {
-      border-color: rgba(255, 255, 255, 0.5);
-    }
-
-    .top-navbar .btn-outline-light:hover {
-      background-color: #ffffff;
-      color: #4B0082;
-    }
-
-    .sidebar .nav-link {
-      color: #333;
-      padding: 10px 16px;
-    }
-
-    .sidebar .nav-link:hover {
-      background-color: #e9ecef;
-    }
-
-    .sidebar .nav-link.active {
-      background-color: #4B0082;
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    /* Button style for your custom card class */
-    .btn-solid.theme-primary {
-      display: inline-block;
-      background-color: #4B0082;
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .btn-solid.theme-primary:hover {
-      background-color: #3a0066;
-      color: #ffffff;
-    }
 }
 /**/
