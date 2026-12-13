@@ -255,6 +255,34 @@ if ($result) {
 </head>
 <body class="ranking-page matchresult-page">
 
+ <div class="d-flex">
+    <!-- Left Sidebar -->
+    <aside class="sidebar bg-light border-end" id="sidebar">
+      <ul class="nav flex-column pt-2">
+        <li class="nav-item">
+          <a class="nav-link" href="dashboard.html">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="authentication_role.html">Authentication &amp; Role Management</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="faculty_sport.html">Faculty &amp; Sport Set up</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="fixture.php">Fixture &amp; Schedule Generator</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="matchresult.php">Match Result</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="annoucement.php">Announcement</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="participant.php">Participant List</a>
+        </li>
+      </ul>
+    </aside>
+    
   <main class="container my-4 my-md-5">
 
     <!-- Header Card -->
