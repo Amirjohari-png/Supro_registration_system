@@ -278,7 +278,7 @@ if ($result) {
           <a class="nav-link" href="annoucement.php">Announcement</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="participant.php">Participant List</a>
+          <a class="nav-link" href="participant_admin.php">Participant List</a>
         </li>
       </ul>
     </aside>
