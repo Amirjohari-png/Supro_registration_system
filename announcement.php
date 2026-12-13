@@ -267,7 +267,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
 
   <div class="d-flex">
     <!-- Left Sidebar -->
-    <aside class="sidebar bg-light border-end" id="sidebar">
+    <aside class="sidebar bg-light border-end" id="sidebar" style="z-index: 1020; position: relative;">
       <ul class="nav flex-column pt-2">
         <li class="nav-item">
           <a class="nav-link" href="dashboard.html">Dashboard</a>
@@ -285,7 +285,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
           <a class="nav-link" href="matchresult.php">Match Result</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link active" href="annoucement.php">Announcement</a>
+          <a class="nav-link active" href="announcement.php">Announcement</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="participant_admin.php">Participant List</a>
