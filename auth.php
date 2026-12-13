@@ -1,37 +1,101 @@
 <?php
+session_start();
+
 $message = '';
 $messageType = 'info';
 $activeTab = 'login';
+$selectedRole = $_POST['role'] ?? 'student';
+
+// Connect to the 'supro' database
+$conn = mysqli_connect('localhost', 'root', '', 'supro');
+if (!$conn) {
+    die('Database connection failed: ' . mysqli_connect_error());
+}
+mysqli_set_charset($conn, 'utf8mb4');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'login';
-    $username = trim($_POST['username'] ?? '');
+    $name = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($action === 'login') {
         $activeTab = 'login';
-        if ($username === '' || $password === '') {
-            $message = 'Please enter both username and password.';
+        $role = ($_POST['role'] ?? 'student') === 'admin' ? 'admin' : 'student';
+        $selectedRole = $role;
+
+        if ($name === '' || $password === '') {
+            $message = 'Please select a role and enter both name and password.';
             $messageType = 'danger';
         } else {
-            // Replace with your database authentication & password_verify() logic
-            $message = 'Login request received for <strong>' . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '</strong>.';
-            $messageType = 'success';
+            // Verify against 'admins' for Admin, or 'users' for Student
+            $table = ($role === 'admin') ? 'admins' : 'users';
+
+            $stmt = mysqli_prepare($conn, "SELECT id, name, password FROM `$table` WHERE name = ? LIMIT 1");
+            mysqli_stmt_bind_param($stmt, 's', $name);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            $account = mysqli_fetch_assoc($result);
+            mysqli_stmt_close($stmt);
+
+            if ($account && $password === $account['password']) {
+                $_SESSION['user_id'] = $account['id'];
+                $_SESSION['username'] = $account['name'];
+                $_SESSION['role'] = $role;
+
+                header('Location: ' . ($role === 'admin' ? 'admin.html' : 'profil.html'));
+                exit;
+            } else {
+                $message = 'Invalid ' . htmlspecialchars($role, ENT_QUOTES, 'UTF-8') . ' name or password.';
+                $messageType = 'danger';
+            }
         }
     } elseif ($action === 'register') {
         $activeTab = 'signin';
+        $noMatrik = trim($_POST['no_matrik'] ?? '');
+        $email = trim($_POST['email'] ?? '');
         $confirmPassword = $_POST['confirm_password'] ?? '';
 
-        if ($username === '' || $password === '' || $confirmPassword === '') {
-            $message = 'Please complete all registration fields.';
+        if ($noMatrik === '' || $name === '' || $email === '' || $password === '' || $confirmPassword === '') {
+            $message = 'Please complete all student registration fields.';
+            $messageType = 'danger';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = 'Please enter a valid email address.';
             $messageType = 'danger';
         } elseif ($password !== $confirmPassword) {
             $message = 'Passwords do not match. Please try again.';
             $messageType = 'danger';
         } else {
-            // Replace with your database insert & password_hash() logic
-            $message = 'Account registration received for <strong>' . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '</strong>.';
-            $messageType = 'success';
+            // Check if name, email, or no_matrik already exists in 'users'
+            $checkStmt = mysqli_prepare($conn, "SELECT id FROM users WHERE name = ? OR email = ? OR no_matrik = ? LIMIT 1");
+            mysqli_stmt_bind_param($checkStmt, 'sss', $name, $email, $noMatrik);
+            mysqli_stmt_execute($checkStmt);
+            mysqli_stmt_store_result($checkStmt);
+            $exists = mysqli_stmt_num_rows($checkStmt) > 0;
+            mysqli_stmt_close($checkStmt);
+
+            if ($exists) {
+                $message = 'That student name, email, or matric number is already registered.';
+                $messageType = 'warning';
+            } else {
+                // Insert student account into 'users' including 'email'
+                $insertStmt = mysqli_prepare($conn, "INSERT INTO users (no_matrik, name, email, password) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($insertStmt, 'ssss', $noMatrik, $name, $email, $password);
+
+                if (mysqli_stmt_execute($insertStmt)) {
+                    $message = 'Student account registered for <strong>' .
+                               htmlspecialchars($name, ENT_QUOTES, 'UTF-8') .
+                               '</strong> (' . htmlspecialchars($noMatrik, ENT_QUOTES, 'UTF-8') .
+                               ' — ' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') .
+                               '). You can now log in as a Student.';
+                    $messageType = 'success';
+                    $selectedRole = 'student';
+                    $activeTab = 'login';
+                } else {
+                    $message = 'Registration failed. Please try again.';
+                    $messageType = 'danger';
+                }
+                mysqli_stmt_close($insertStmt);
+            }
         }
     }
 }
@@ -61,17 +125,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="ranking.html">Ranking</a></li>
+          <li class="nav-item"><a class="nav-link" href="ranking.php">Ranking</a></li>
           <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
           <li class="nav-item"><a class="nav-link" href="upcoming.html">Upcoming Match</a></li>
           <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
         </ul>
-        
       </div>
     </div>
   </nav>
 
-  <!-- EXISTING AUTH CONTENT WRAPPED FOR CENTERING -->
   <div class="auth-main">
     <div class="auth-wrapper">
       <div class="auth-card">
@@ -84,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             onerror="this.src='logo.png'"
           >
           <h1 class="brand-title">SUPRO Championship</h1>
-          <p class="brand-subtitle">Access your account or register a new profile</p>
+          <p class="brand-subtitle">Student registration &amp; role-based portal login</p>
         </div>
 
         <?php if ($message !== ''): ?>
@@ -108,11 +170,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             class="auth-tab-btn <?= $activeTab === 'signin' ? 'active' : '' ?>"
             onclick="switchAuthTab('signin')"
           >
-            Sign In / Register
+            Student Sign In
           </button>
         </div>
 
-        <!-- LOGIN FORM -->
+        <!-- LOGIN FORM (Student or Admin) -->
         <form
           id="form-login"
           action=""
@@ -122,7 +184,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <input type="hidden" name="action" value="login">
 
           <div class="mb-3">
-            <label for="login-username" class="form-label">Username</label>
+            <label for="login-role" class="form-label">Login As</label>
+            <div class="input-wrap">
+              <i class="bi bi-person-badge input-icon-left"></i>
+              <select
+                id="login-role"
+                name="role"
+                class="form-select purple-input"
+                style="padding-left: 40px;"
+                required
+              >
+                <option value="student" <?= $selectedRole === 'student' ? 'selected' : '' ?>>Student</option>
+                <option value="admin" <?= $selectedRole === 'admin' ? 'selected' : '' ?>>Admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="login-username" class="form-label">Name</label>
             <div class="input-wrap">
               <i class="bi bi-person input-icon-left"></i>
               <input
@@ -130,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 id="login-username"
                 name="username"
                 class="form-control purple-input no-toggle"
-                placeholder="Enter your username"
+                placeholder="Enter your name"
                 required
               >
             </div>
@@ -160,16 +239,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
 
           <button type="submit" class="btn btn-purple-primary">Login</button>
-
-          <div class="divider"><span>or</span></div>
-
-          <a href="#" class="btn-google-outline">
-            <i class="bi bi-google"></i>
-            <span>Login with Google</span>
-          </a>
         </form>
 
-        <!-- SIGN IN / REGISTER FORM -->
+        <!-- STUDENT-ONLY SIGN IN / REGISTER FORM -->
         <form
           id="form-signin"
           action=""
@@ -179,7 +251,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <input type="hidden" name="action" value="register">
 
           <div class="mb-3">
-            <label for="reg-username" class="form-label">Username</label>
+            <span class="badge rounded-pill text-bg-light border mb-2">Student Account Only</span>
+            <label for="reg-no-matrik" class="form-label d-block">Matric No</label>
+            <div class="input-wrap">
+              <i class="bi bi-card-text input-icon-left"></i>
+              <input
+                type="text"
+                id="reg-no-matrik"
+                name="no_matrik"
+                class="form-control purple-input no-toggle"
+                placeholder="Enter student matric number"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-username" class="form-label">Student Name</label>
             <div class="input-wrap">
               <i class="bi bi-person input-icon-left"></i>
               <input
@@ -187,7 +275,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 id="reg-username"
                 name="username"
                 class="form-control purple-input no-toggle"
-                placeholder="Choose a username"
+                placeholder="Enter student name"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="reg-email" class="form-label">Student Email</label>
+            <div class="input-wrap">
+              <i class="bi bi-envelope input-icon-left"></i>
+              <input
+                type="email"
+                id="reg-email"
+                name="email"
+                class="form-control purple-input no-toggle"
+                placeholder="Enter student email"
                 required
               >
             </div>
@@ -239,14 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
           </div>
 
-          <button type="submit" class="btn btn-purple-primary">Register</button>
-
-          <div class="divider"><span>or</span></div>
-
-          <a href="#" class="btn-google-outline">
-            <i class="bi bi-google"></i>
-            <span>Sign in with Google</span>
-          </a>
+          <button type="submit" class="btn btn-purple-primary">Register Student</button>
         </form>
 
       </div>
