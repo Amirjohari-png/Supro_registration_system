@@ -237,172 +237,193 @@ if (isset($conn) && ($conn instanceof mysqli)) {
   <title>Manage Announcement - SUPRO UiTM</title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/announcement.css">
 </head>
 <body>
 
-<nav class="navbar md:navbar-expand bg-1 fg-2">
-  <div class="container-fluid">
-    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon" aria-hidden="true"></span>
-    </button>
-    <dialog class="drawer drawer-end" id="navbarTogglerDemo01" aria-labelledby="navbarTogglerDemo01Label">
-      <div class="drawer-header">
-        <h5 class="drawer-title" id="navbarTogglerDemo01Label">SUPRO</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
-      </div>
-      <div class="drawer-body">
-        <a class="navbar-brand" href="index.html">
-          <img src="logo.png" alt="Home" width="80" height="80">
-        </a>
-        <ul class="navbar-nav me-auto mb-2 md:mb-0">
-          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="ranking.html">Ranking</a></li>
-          <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
-          <li class="nav-item"><a class="nav-link" href="fixture.php">Fixture</a></li>
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="announcement.php">Announcement</a></li>
-          <li class="nav-item"><a class="nav-link" href="upcoming.html">Upcoming Match</a></li>
-          <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
-        </ul>
-        <div class="d-flex align-items-center gap-3">
-          <ul class="navbar-nav mb-2 md:mb-0">
-            <li class="nav-item">
-              <a class="nav-link btn-signin" href="auth.php">Sign In</a>
-            </li>
-          </ul>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar navbar-dark top-navbar border-bottom px-3 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <div class="vr mx-2 text-light opacity-50" style="height: 24px;"></div>
+
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="dashboard.html">
+        <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
+        <i>SUPRO</i>
+      </a>
+    </div>
+
+    <div>
+      <a href="index.html" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-box-arrow-right me-1"></i> Log out
+      </a>
+    </div>
+  </nav>
+
+  <div class="d-flex">
+    <!-- Left Sidebar -->
+    <aside class="sidebar bg-light border-end" id="sidebar">
+      <ul class="nav flex-column pt-2">
+        <li class="nav-item">
+          <a class="nav-link" href="dashboard.html">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="authentication_role.html">Authentication &amp; Role Management</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="faculty_sport.html">Faculty &amp; Sport Set up</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="fixture.php">Fixture &amp; Schedule Generator</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="matchresult.php">Match Result</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="annoucement.php">Announcement</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="participant_admin.php">Participant List</a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="container my-5 flex-grow-1">
+      <section class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+          <div>
+            <span class="badge rounded-pill mb-2 supro-badge">Admin Hebahan &amp; Info</span>
+            <h1 class="h3 fw-bold mb-1">Create &amp; Manage Announcements</h1>
+            <p class="text-muted mb-0">Siarkan maklumat penting terus ke halaman utama.</p>
+          </div>
+          <a href="index.html" class="btn btn-supro-purple btn-sm px-3 py-2">Lihat Home Page &rarr;</a>
         </div>
-      </div>
-    </dialog>
-  </div>
-</nav>
 
-<main class="container my-5">
-  <section class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-      <div>
-        <span class="badge rounded-pill mb-2 supro-badge">Admin Hebahan &amp; Info</span>
-        <h1 class="h3 fw-bold mb-1">Create &amp; Manage Announcements</h1>
-        <p class="text-muted mb-0">Siarkan maklumat penting terus ke halaman utama.</p>
-      </div>
-      <a href="index.html" class="btn btn-supro-purple btn-sm px-3 py-2">Lihat Home Page &rarr;</a>
-    </div>
+        <?php if ($alertMessage !== ''): ?>
+          <div class="alert alert-<?= htmlspecialchars($alertType, ENT_QUOTES, 'UTF-8') ?>" role="alert">
+            <?= $alertMessage ?>
+          </div>
+        <?php endif; ?>
 
-    <?php if ($alertMessage !== ''): ?>
-      <div class="alert alert-<?= htmlspecialchars($alertType, ENT_QUOTES, 'UTF-8') ?>" role="alert">
-        <?= $alertMessage ?>
-      </div>
-    <?php endif; ?>
+        <!-- BORANG TAMBAH / EDIT PENGUMUMAN -->
+        <form method="POST" action="" id="announcementForm" class="fixture-form-card shadow-sm mb-5">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0" id="formTitle">Tambah Pengumuman Baharu</h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="cancelEditBtn" onclick="resetForm()">Batal Edit</button>
+          </div>
 
-    <!-- BORANG TAMBAH / EDIT PENGUMUMAN -->
-    <form method="POST" action="" id="announcementForm" class="fixture-form-card shadow-sm mb-5">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0" id="formTitle">Tambah Pengumuman Baharu</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="cancelEditBtn" onclick="resetForm()">Batal Edit</button>
-      </div>
+          <input type="hidden" name="action" id="formAction" value="create">
+          <input type="hidden" name="announcement_id" id="announcementId" value="">
 
-      <input type="hidden" name="action" id="formAction" value="create">
-      <input type="hidden" name="announcement_id" id="announcementId" value="">
+          <div class="mb-3">
+            <label for="tajukInput" class="form-label fw-semibold">Tajuk Pengumuman</label>
+            <input
+              type="text"
+              name="tajuk"
+              id="tajukInput"
+              class="form-control"
+              placeholder="Contoh: Kekosongan Slot Futsal Lelaki / Taklimat Pengurus Pasukan"
+              required
+            >
+          </div>
 
-      <div class="mb-3">
-        <label for="tajukInput" class="form-label fw-semibold">Tajuk Pengumuman</label>
-        <input
-          type="text"
-          name="tajuk"
-          id="tajukInput"
-          class="form-control"
-          placeholder="Contoh: Kekosongan Slot Futsal Lelaki / Taklimat Pengurus Pasukan"
-          required
-        >
-      </div>
+          <div class="mb-3">
+            <label for="kandunganInput" class="form-label fw-semibold">Kandungan / Maklumat</label>
+            <textarea
+              name="kandungan"
+              id="kandunganInput"
+              rows="4"
+              class="form-control"
+              placeholder="Tulis butiran penuh pengumuman di sini..."
+              required
+            ></textarea>
+          </div>
 
-      <div class="mb-3">
-        <label for="kandunganInput" class="form-label fw-semibold">Kandungan / Maklumat</label>
-        <textarea
-          name="kandungan"
-          id="kandunganInput"
-          rows="4"
-          class="form-control"
-          placeholder="Tulis butiran penuh pengumuman di sini..."
-          required
-        ></textarea>
-      </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-success fw-semibold px-4" id="submitBtn">Siarkan Pengumuman</button>
+          </div>
+        </form>
 
-      <div class="mt-3">
-        <button type="submit" class="btn btn-success fw-semibold px-4" id="submitBtn">Siarkan Pengumuman</button>
-      </div>
-    </form>
-
-    <!-- SENARAI PENGUMUMAN SEDIA ADA -->
-    <div class="table-responsive rounded-3 shadow-sm bg-white">
-      <table class="table table-hover align-middle mb-0 supro-table">
-        <thead>
-          <tr>
-            <th scope="col">Tajuk</th>
-            <th scope="col">Kandungan</th>
-            <th scope="col">Tarikh Siar</th>
-            <th scope="col">Admin</th>
-            <th scope="col" class="text-center">Tindakan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php if (empty($announcements)): ?>
-            <tr>
-              <td colspan="5" class="text-center text-muted py-4">Tiada pengumuman direkodkan lagi.</td>
-            </tr>
-          <?php else: ?>
-            <?php foreach ($announcements as $ann): ?>
+        <!-- SENARAI PENGUMUMAN SEDIA ADA -->
+        <div class="table-responsive rounded-3 shadow-sm bg-white">
+          <table class="table table-hover align-middle mb-0 supro-table">
+            <thead>
               <tr>
-                <td class="fw-bold"><?= htmlspecialchars($ann['tajuk'], ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= nl2br(htmlspecialchars($ann['kandungan'], ENT_QUOTES, 'UTF-8')) ?></td>
-                <td><small class="text-muted"><?= htmlspecialchars(date('d/m/Y h:i A', strtotime($ann['tarikh_siar'])), ENT_QUOTES, 'UTF-8') ?></small></td>
-                <td><span class="sport-tag"><?= htmlspecialchars($ann['nama_admin'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                <td class="text-center text-nowrap">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-edit-fixture px-3 me-1"
-                    onclick='editAnnouncement(<?= json_encode($ann, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'
-                  >
-                    Edit
-                  </button>
-                  <form method="POST" action="" class="d-inline" onsubmit="return confirm('Padam pengumuman ini?');">
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="announcement_id" value="<?= (int) $ann['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline-danger px-2">Padam</button>
-                  </form>
-                </td>
+                <th scope="col">Tajuk</th>
+                <th scope="col">Kandungan</th>
+                <th scope="col">Tarikh Siar</th>
+                <th scope="col">Admin</th>
+                <th scope="col" class="text-center">Tindakan</th>
               </tr>
-            <?php endforeach; ?>
-          <?php endif; ?>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
+            </thead>
+            <tbody>
+              <?php if (empty($announcements)): ?>
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">Tiada pengumuman direkodkan lagi.</td>
+                </tr>
+              <?php else: ?>
+                <?php foreach ($announcements as $ann): ?>
+                  <tr>
+                    <td class="fw-bold"><?= htmlspecialchars($ann['tajuk'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= nl2br(htmlspecialchars($ann['kandungan'], ENT_QUOTES, 'UTF-8')) ?></td>
+                    <td><small class="text-muted"><?= htmlspecialchars(date('d/m/Y h:i A', strtotime($ann['tarikh_siar'])), ENT_QUOTES, 'UTF-8') ?></small></td>
+                    <td><span class="sport-tag"><?= htmlspecialchars($ann['nama_admin'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td class="text-center text-nowrap">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-edit-fixture px-3 me-1"
+                        onclick='editAnnouncement(<?= json_encode($ann, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'
+                      >
+                        Edit
+                      </button>
+                      <form method="POST" action="" class="d-inline" onsubmit="return confirm('Padam pengumuman ini?');">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="announcement_id" value="<?= (int) $ann['id'] ?>">
+                        <button type="submit" class="btn btn-sm btn-outline-danger px-2">Padam</button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
-<script>
-  function editAnnouncement(data) {
-    document.getElementById('formAction').value = 'update';
-    document.getElementById('announcementId').value = data.id;
-    document.getElementById('tajukInput').value = data.tajuk;
-    document.getElementById('kandunganInput').value = data.kandungan;
+  <script>
+    function editAnnouncement(data) {
+      document.getElementById('formAction').value = 'update';
+      document.getElementById('announcementId').value = data.id;
+      document.getElementById('tajukInput').value = data.tajuk;
+      document.getElementById('kandunganInput').value = data.kandungan;
 
-    document.getElementById('formTitle').textContent = 'Edit Pengumuman #' + data.id;
-    document.getElementById('submitBtn').textContent = 'Kemaskini Pengumuman';
-    document.getElementById('cancelEditBtn').classList.remove('d-none');
-    document.getElementById('announcementForm').scrollIntoView({ behavior: 'smooth' });
-  }
+      document.getElementById('formTitle').textContent = 'Edit Pengumuman #' + data.id;
+      document.getElementById('submitBtn').textContent = 'Kemaskini Pengumuman';
+      document.getElementById('cancelEditBtn').classList.remove('d-none');
+      document.getElementById('announcementForm').scrollIntoView({ behavior: 'smooth' });
+    }
 
-  function resetForm() {
-    document.getElementById('announcementForm').reset();
-    document.getElementById('formAction').value = 'create';
-    document.getElementById('announcementId').value = '';
-    document.getElementById('formTitle').textContent = 'Tambah Pengumuman Baharu';
-    document.getElementById('submitBtn').textContent = 'Siarkan Pengumuman';
-    document.getElementById('cancelEditBtn').classList.add('d-none');
-  }
-</script>
+    function resetForm() {
+      document.getElementById('announcementForm').reset();
+      document.getElementById('formAction').value = 'create';
+      document.getElementById('announcementId').value = '';
+      document.getElementById('formTitle').textContent = 'Tambah Pengumuman Baharu';
+      document.getElementById('submitBtn').textContent = 'Siarkan Pengumuman';
+      document.getElementById('cancelEditBtn').classList.add('d-none');
+    }
 
-<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+      document.getElementById('sidebar')?.classList.toggle('collapsed');
+    });
+  </script>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
 </body>
 </html>
