@@ -7,7 +7,7 @@ $activeTab = 'login';
 $selectedRole = $_POST['role'] ?? 'student';
 
 // Connect to the 'supro' database
-$conn = mysqli_connect('localhost', 'root', '', 'supro');
+$conn = mysqli_connect('localhost', 'root', '', 'supro_registration_system');
 if (!$conn) {
     die('Database connection failed: ' . mysqli_connect_error());
 }

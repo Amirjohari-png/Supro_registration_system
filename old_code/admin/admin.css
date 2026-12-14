@@ -1,0 +1,76 @@
+/* Admin SUPRO Stylesheet */
+body {
+  background-color: #f8f9fa;
+}
+
+.top-navbar {
+  background-color: #4B0082;
+}
+
+.top-navbar .btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.top-navbar .btn-outline-light:hover {
+  background-color: #ffffff;
+  color: #4B0082;
+}
+
+.brand-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 50%;
+  padding: 4px;
+  background-color: #faf5ff;
+  border: 2px solid #ddd6fe;
+  box-shadow: 0 6px 16px rgba(91, 33, 182, 0.14);
+}
+
+.sidebar {
+  width: 240px;
+  min-height: calc(100vh - 56px);
+  flex-shrink: 0;
+}
+
+.sidebar .nav-link {
+  color: #333;
+  padding: 10px 16px;
+}
+
+.sidebar .nav-link:hover {
+  background-color: #e9ecef;
+}
+
+.sidebar .nav-link.active {
+  background-color: #4B0082;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Button style for custom card class */
+.btn-solid.theme-primary {
+  display: inline-block;
+  background-color: #4B0082;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.btn-solid.theme-primary:hover {
+  background-color: #3a0066;
+  color: #ffffff;
+}
+
+/* Card header icon banner */
+.card-icon-header {
+  height: 120px;
+  background-color: #ede7f6;
+  color: #4B0082;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
