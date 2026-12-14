@@ -1,11 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\AuthController;
 
-Route::get('/', [PendaftaranController::class, 'index'])->name('main');
-Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
-
-Route::get('/schedule', function () {
-    return view('schedule');
-})->name('schedule');
+Route::get('/home', fn () => view('home'));
+Route::get('/auth', [AuthController::class, 'showAuth'])->name('auth.show');
+Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
