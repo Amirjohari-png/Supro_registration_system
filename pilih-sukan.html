@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilih Sukan - SUPRO</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="pilih-sukan.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-dark border-bottom px-3 py-2 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="vr mx-2 text-white" style="height: 24px;"></div>
+      <a class="navbar-brand fw-bold d-flex align-items-center mb-0 ms-2 text-white" href="index.html">
+        <img src="logo.png" alt="Logo SUPRO" class="nav-logo" width="80" height="80">
+      </a>
+    </div>
+    <ul class="navbar-nav ms-auto flex-row">
+      <li class="nav-item">
+        <a class="nav-link btn-signin" href="login.html">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="d-flex">
+    <aside class="sidebar border-end p-2" id="sidebar" style="width: 240px; ">
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item"><a class="nav-link" href="profil.html"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li class="nav-item"><a class="nav-link active" href="pilih-sukan.html" aria-current="page"><i class="bi bi-clipboard-check me-2"></i>Sport Registration</a></li>
+        <li class="nav-item"><a class="nav-link" href="withdrawal.html"><i class="bi bi-x-circle me-2"></i>Withdrawal Request</a></li>
+      </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
+
+      <div class="mb-4">
+        <h2 class="h3 mb-1" style="color: var(--purple-900);">Pilih sukan</h2>
+        <p class="text-muted mb-0">Isi maklumat diri, kemudian pilih satu sukan yang anda mahu sertai.</p>
+      </div>
+
+      <form id="form" novalidate>
+
+        <div class="row g-4">
+
+          <div class="col-12">
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-person-vcard"></i></span>Maklumat peserta
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="pf-label" for="id_number">No. ID (matrik / IC / staf)</label>
+                    <input class="form-control" id="id_number" name="id_number" type="text" autocomplete="off">
+                    <div class="invalid-feedback">Masukkan No. ID anda.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="pf-label" for="full_name">Nama penuh</label>
+                    <input class="form-control" id="full_name" name="full_name" type="text" autocomplete="name">
+                    <div class="invalid-feedback">Masukkan nama penuh.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-trophy"></i></span>Senarai sukan
+              </div>
+              <div class="card-body">
+                <div class="text-danger small mb-2" id="sports-error" role="alert"></div>
+                <div class="row g-3" id="grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card section-card" aria-live="polite">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-clipboard-check"></i></span>Sukan pilihan anda
+              </div>
+              <div class="card-body">
+                <p class="fs-5 fw-semibold mb-1" id="summary-name" style="color: var(--purple-800);"></p>
+                <p class="text-muted mb-3" id="summary-empty">Belum memilih sukan.</p>
+
+                <div class="form-check mb-1">
+                  <input class="form-check-input" type="checkbox" id="confirm">
+                  <label class="form-check-label small text-muted" for="confirm">Saya mengesahkan maklumat di atas adalah benar.</label>
+                </div>
+                <div class="text-danger small mb-3" id="confirm-error"></div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <button type="submit" class="btn btn-pitch w-100" id="submit">Hantar pendaftaran</button>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="button" class="btn btn-outline-secondary w-100" id="reset">Batalkan pilihan</button>
+                  </div>
+                </div>
+                <div class="alert mt-3 mb-0 d-none" id="msg" role="status"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="pilih-sukan.js"></script>
+</body>
+</html>

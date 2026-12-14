@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil Peserta - SUPRO</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="profil.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-dark border-bottom px-3 py-2 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="vr mx-2 text-white" style="height: 24px;"></div>
+      <a class="navbar-brand fw-bold d-flex align-items-center mb-0 ms-2 text-white" href="index.html">
+        <img src="logo.png" alt="Logo SUPRO" class="nav-logo" width="80" height="80">
+      </a>
+    </div>
+    <ul class="navbar-nav ms-auto flex-row">
+      <li class="nav-item">
+        <a class="nav-link btn-signin" href="login.html">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="d-flex">
+    <aside class="sidebar border-end p-2" id="sidebar" style="width: 240px;">
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item"><a class="nav-link active" href="profil.html" aria-current="page"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li class="nav-item"><a class="nav-link" href="pilih-sukan.html"><i class="bi bi-clipboard-check me-2"></i>Sport Registration</a></li>
+        <li class="nav-item"><a class="nav-link" href="withdrawal.html"><i class="bi bi-x-circle me-2"></i>Withdrawal Request</a></li>
+      </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
+      <form id="profileForm" class="profile-form" novalidate>
+
+        <section class="profile-hero p-4 mb-3">
+          <span class="jersey" id="heroJersey" aria-hidden="true"></span>
+          <div class="hero-body d-flex flex-column flex-md-row align-items-md-center gap-3">
+            <div class="avatar" id="heroAvatar">?</div>
+            <div class="flex-grow-1">
+              <h2 class="h3 mb-1" id="heroName">Peserta baharu</h2>
+              <p class="mb-2 opacity-75" id="heroMeta"></p>
+              <span class="badge text-bg-success d-none" id="badgeVerified"><i class="bi bi-patch-check me-1"></i>Disahkan</span>
+              <span class="badge text-bg-secondary d-none" id="badgeNew"><i class="bi bi-person-plus me-1"></i>Belum didaftarkan</span>
+              <span class="badge text-bg-warning d-none" id="badgeEditing"><i class="bi bi-pencil me-1"></i><span id="badgeEditingText">Mod edit</span></span>
+            </div>
+            <div class="d-flex gap-2 align-self-md-start">
+              <button class="btn btn-light fw-semibold d-none" type="button" id="editBtn"><i class="bi bi-pencil me-1"></i>Edit profil</button>
+              <button class="btn btn-light fw-semibold d-none" type="submit" id="saveBtn"><i class="bi bi-check-lg me-1"></i><span id="saveText">Simpan</span></button>
+              <button class="btn btn-outline-light d-none" type="button" id="cancelBtn">Batal</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="alert d-none" id="msg" role="status"></div>
+
+        <div class="row g-4">
+          <div class="col-12">
+
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-person-vcard"></i></span>Maklumat peribadi
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="full_name">Nama penuh</label>
+                    <input class="form-control pf" id="full_name" name="full_name" type="text" placeholder="Nama penuh seperti dalam kad pengenalan" autocomplete="name" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan nama penuh.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="id_number">No. matrik</label>
+                    <input class="form-control pf" id="id_number" name="id_number" type="text" placeholder="cth. 2023123456" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan No. matrik.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="gender">Jantina</label>
+                    <select class="form-select pf" id="gender" name="gender" tabindex="-1">
+                      <option value="" selected>Pilih jantina</option>
+                      <option value="L">Lelaki</option>
+                      <option value="P">Perempuan</option>
+                    </select>
+                    <div class="invalid-feedback">Pilih jantina.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="email">Emel</label>
+                    <input class="form-control pf" id="email" name="email" type="email" placeholder="cth. nama@student.edu.my" autocomplete="email" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan emel yang sah.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="phone">No. telefon</label>
+                    <input class="form-control pf" id="phone" name="phone" type="tel" placeholder="cth. 012-3456789" autocomplete="tel" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan No. telefon yang sah.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="semester">Semester</label>
+                    <input class="form-control pf" id="semester" name="semester" type="number" min="1" max="14" placeholder="1 – 14" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan semester (1 – 14).</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-trophy"></i></span>Pasukan &amp; sukan
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="program_code">Kod program</label>
+                    <input class="form-control pf" id="program_code" name="program_code" type="text" placeholder="cth. SKM" readonly tabindex="-1">
+                    <div class="invalid-feedback">Masukkan kod program.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="sport">Sukan</label>
+                    <select class="form-select pf" id="sport" name="acara_sukan_id" tabindex="-1"></select>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="jersey">No. jersi</label>
+                    <input class="form-control pf" id="jersey" name="jersey" type="number" min="0" max="99" placeholder="0 – 99" readonly tabindex="-1">
+                    <div class="invalid-feedback">0 – 99.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="profil.js"></script>
+</body>
+</html>

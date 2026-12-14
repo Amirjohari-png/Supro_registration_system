@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permohonan Tarik Diri - SUPRO</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="withdrawal.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-dark border-bottom px-3 py-2 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="vr mx-2 text-white" style="height: 24px;"></div>
+      <a class="navbar-brand fw-bold d-flex align-items-center mb-0 ms-2 text-white" href="index.html">
+        <img src="logo.png" alt="Logo SUPRO" class="nav-logo" width="80" height="80">
+      </a>
+    </div>
+    <ul class="navbar-nav ms-auto flex-row">
+      <li class="nav-item">
+        <a class="nav-link btn-signin" href="login.html">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="d-flex">
+    <aside class="sidebar border-end p-2" id="sidebar" style="width: 240px;">
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item"><a class="nav-link" href="profil.html"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li class="nav-item"><a class="nav-link" href="pilih-sukan.html"><i class="bi bi-clipboard-check me-2"></i>Sport Registration</a></li>
+        <li class="nav-item"><a class="nav-link active" href="withdrawal.html" aria-current="page"><i class="bi bi-x-circle me-2"></i>Withdrawal Request</a></li>
+      </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
+
+      <div class="mb-4">
+        <h2 class="h3 mb-1" style="color: var(--purple-900);">Permohonan tarik diri</h2>
+        <p class="text-muted mb-0">Mohon menarik diri daripada sukan yang anda telah daftar. Permohonan akan disemak oleh urusetia.</p>
+      </div>
+
+      <div class="row g-4">
+
+        <div class="col-12">
+          <div class="card section-card">
+            <div class="card-header fw-semibold d-flex align-items-center">
+              <span class="section-icon"><i class="bi bi-trophy"></i></span>Sukan semasa
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Sukan</div>
+                  <div class="pf-value" id="sportName">—</div>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Status penyertaan</div>
+                  <div class="pf-value"><span class="badge" id="sportBadge"></span></div>
+                </div>
+              </div>
+              <div class="alert alert-info mt-3 mb-0 d-none" id="notice" role="status"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12" id="formCard">
+          <form id="form" novalidate>
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-pencil-square"></i></span>Borang permohonan
+              </div>
+              <div class="card-body">
+                <fieldset id="formFields">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="pf-label" for="id_number">No. matrik</label>
+                    <input class="form-control" id="id_number" name="id_number" type="text" autocomplete="off">
+                    <div class="invalid-feedback">Masukkan No. matrik anda.</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="pf-label" for="full_name">Nama penuh</label>
+                    <input class="form-control" id="full_name" name="full_name" type="text" autocomplete="name">
+                    <div class="invalid-feedback">Masukkan nama penuh.</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="pf-label" for="reason">Sebab menarik diri</label>
+                    <select class="form-select" id="reason" name="reason">
+                      <option value="">Pilih sebab</option>
+                      <option>Kecederaan</option>
+                      <option>Masalah kesihatan</option>
+                      <option>Jadual bertindih dengan kelas atau peperiksaan</option>
+                      <option>Latihan industri / praktikal</option>
+                      <option>Komitmen akademik (tugasan atau projek)</option>
+                      <option>Komitmen program atau persatuan lain</option>
+                      <option>Urusan keluarga atau kecemasan</option>
+                      <option>Masalah pengangkutan atau kewangan</option>
+                      <option>Tersalah pilih sukan atau kategori</option>
+                      <option>Lain-lain</option>
+                    </select>
+                    <div class="invalid-feedback">Pilih sebab menarik diri.</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="pf-label" for="details">Butiran</label>
+                    <textarea class="form-control" id="details" name="details" rows="4" maxlength="500" placeholder="Terangkan sebab anda secara ringkas (sekurang-kurangnya 10 aksara)"></textarea>
+                    <div class="d-flex justify-content-between">
+                      <div class="invalid-feedback">Sila terangkan sebab anda (sekurang-kurangnya 10 aksara).</div>
+                      <div class="small text-muted ms-auto"><span id="count">0</span> / 500</div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check mb-1">
+                      <input class="form-check-input" type="checkbox" id="confirm">
+                      <label class="form-check-label small text-muted" for="confirm">Saya faham bahawa jika permohonan diluluskan, penyertaan saya dalam sukan ini akan dibatalkan.</label>
+                    </div>
+                    <div class="text-danger small" id="confirm-error"></div>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="submit" class="btn btn-pitch w-100" id="submit">Hantar permohonan</button>
+                  </div>
+                  <div class="col-md-6">
+                    <button type="button" class="btn btn-outline-secondary w-100" id="reset">Kosongkan borang</button>
+                  </div>
+                </div>
+                </fieldset>
+                <div class="alert mt-3 mb-0 d-none" id="msg" role="status"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-12 d-none" id="statusCard">
+          <div class="card section-card">
+            <div class="card-header fw-semibold d-flex align-items-center">
+              <span class="section-icon"><i class="bi bi-hourglass-split"></i></span>Status permohonan
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">No. matrik</div>
+                  <div class="pf-value" id="reqMatric">—</div>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Nama penuh</div>
+                  <div class="pf-value" id="reqName">—</div>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Status</div>
+                  <div class="pf-value"><span class="badge" id="reqBadge"></span></div>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Tarikh dihantar</div>
+                  <div class="pf-value" id="reqDate">—</div>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                  <div class="pf-label">Sebab</div>
+                  <div class="pf-value" id="reqReason">—</div>
+                </div>
+                <div class="col-12">
+                  <div class="pf-label">Butiran</div>
+                  <div class="pf-value" id="reqDetails" style="white-space: pre-wrap;">—</div>
+                </div>
+              </div>
+              <div class="row g-3 mt-1 d-none" id="cancelRow">
+                <div class="col-md-6">
+                  <button type="button" class="btn btn-outline-danger w-100" id="cancelReq">Batalkan permohonan</button>
+                </div>
+              </div>
+              <div class="alert mt-3 mb-0 d-none" id="msg2" role="status"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="withdrawal.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upcoming Match</title>
+
+  <!-- Bootstrap 6 CSS (tambahan) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="upcoming-page">
+
+  <nav class="navbar md:navbar-expand bg-1 fg-2">
+    <div class="container-fluid">
+      <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      </button>
+      <dialog class="drawer drawer-end" id="navbarTogglerDemo01" aria-labelledby="navbarTogglerDemo01Label">
+        <div class="drawer-header">
+          <h5 class="drawer-title" id="navbarTogglerDemo01Label">SUPRO</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+        </div>
+        <div class="drawer-body">
+          <a class="navbar-brand" href="index.html">
+            <img src="logo.png" alt="Home" width="80" height="80">
+          </a>
+          <ul class="navbar-nav me-auto mb-2 md:mb-0">
+            <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="ranking.html">Ranking</a></li>
+            <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="upcoming.html">Upcoming Match</a></li>
+            <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-3">
+            <form class="d-flex" role="search" id="searchForm">
+              <input class="form-control me-2" id="searchInput" type="search" placeholder="Search" aria-label="Search"/>
+              <button class="btn-outline theme-success" type="submit">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 md:mb-0">
+              <li class="nav-item">
+                <a class="nav-link btn-signin" href="auth.php">Sign In</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  </nav>
+
+  <!-- Upcoming Match Banner -->
+  <section class="today-banner py-5">
+    <div class="container py-2">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <span class="today-tag">TODAY'S MATCH • FUTSAL</span>
+        <span class="today-meta">7 Dec 2026 • 5:00 PM • Gelanggang Futsal A</span>
+      </div>
+
+      <div class="row align-items-center text-center g-2 py-2">
+        <div class="col-4">
+          <div class="club-crest crest-si262 mx-auto mb-2">SI262</div>
+          <h2 class="h4 fw-bold mb-1">SI262</h2>
+          <div class="small text-white-50 d-none d-sm-block">Men's Group Stage</div>
+        </div>
+
+        <div class="col-4">
+          <div class="fixture-center">
+            <div class="vs-label">VS</div>
+            <div class="kickoff-time mt-2">17:00 MYT</div>
+            <div class="small text-white-50 d-none d-sm-block">Pusat Sukan UiTM</div>
+          </div>
+        </div>
+
+        <div class="col-4">
+          <div class="club-crest crest-si261 mx-auto mb-2">SI261</div>
+          <h2 class="h4 fw-bold mb-1">SI261</h2>
+          <div class="small text-white-50 d-none d-sm-block">Men's Group Stage</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- kat bawah banner -->
+  <main class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 mb-4 border-bottom">
+      <div>
+        <h4 class="fw-bold mb-0">Upcoming Fixtures</h4>
+        <small class="text-muted" id="fixtureSummary">Showing all scheduled matches</small>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group" role="group" aria-label="Sport filter" id="sportButtons">
+          <button type="button" class="btn btn-sm btn-outline-dark fixture-filter active" data-sport="all">All</button>
+          <button type="button" class="btn btn-sm btn-outline-dark fixture-filter" data-sport="Badminton">Badminton</button>
+          <button type="button" class="btn btn-sm btn-outline-dark fixture-filter" data-sport="Volleyball">Volleyball</button>
+          <button type="button" class="btn btn-sm btn-outline-dark fixture-filter" data-sport="Futsal">Futsal</button>
+        </div>
+
+        <select id="courseFilter" class="form-select form-select-sm w-auto" aria-label="Course filter">
+          <option value="all">All Courses</option>
+          <option value="SI260">SI260</option>
+          <option value="SI261">SI261</option>
+          <option value="SI262">SI262</option>
+          <option value="SI263">SI263</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fixture-list" id="fixtureList"></div>
+  </main>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script src="upcoming.js"></script>
+</body>
+</html>
