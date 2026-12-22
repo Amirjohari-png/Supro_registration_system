@@ -1,7 +1,6 @@
 <?php
 
-use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::view('/login', 'auth.pilih')->name('login');
+Route::redirect('/', '/supro/index.html');
+Route::redirect('/login', '/supro/auth.php')->name('login');

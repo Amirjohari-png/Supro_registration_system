@@ -1,0 +1,31 @@
+/* CSS khusus untuk participant_admin.php */
+.participant-course-section {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.participant-course-header {
+  border-bottom: 1px solid #ede9fe;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.participant-course-badge {
+  background-color: #f0e9ff;
+  color: #4f2d7f;
+  font-weight: 600;
+}
+
+.btn-view-profile {
+  background-color: #f3effa;
+  color: #4f2d7f;
+  border: 1px solid #d5c5f0;
+  font-weight: 600;
+}
+
+.btn-view-profile:hover {
+  background-color: #4f2d7f;
+  color: #ffffff;
+}

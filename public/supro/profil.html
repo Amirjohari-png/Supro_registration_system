@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Participant Profile - SUPRO</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="profil.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-dark border-bottom px-3 py-2 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="vr mx-2 text-white" style="height: 24px;"></div>
+      <a class="navbar-brand fw-bold d-flex align-items-center mb-0 ms-2 text-white" href="index.html">
+        <img src="logo.png" alt="Logo SUPRO" class="nav-logo" width="80" height="80">
+      </a>
+    </div>
+    <ul class="navbar-nav ms-auto flex-row">
+      <li class="nav-item">
+        <a href="auth.php?logout=1" class="btn btn-logout">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="d-flex layout">
+    <aside class="sidebar border-end p-2" id="sidebar" style="width: 240px;">
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item"><a class="nav-link active" href="profil.html" aria-current="page"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li class="nav-item"><a class="nav-link" href="pilih-sukan.html"><i class="bi bi-clipboard-check me-2"></i>Sport Registration</a></li>
+        <li class="nav-item"><a class="nav-link" href="withdrawal.html"><i class="bi bi-x-circle me-2"></i>Withdrawal</a></li>
+      </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
+      <form id="profileForm" class="profile-form" novalidate>
+
+        <section class="profile-hero p-4 mb-3">
+          <div class="hero-body d-flex flex-column flex-md-row align-items-md-center gap-3">
+            <div class="avatar" id="heroAvatar">?</div>
+            <div class="flex-grow-1">
+              <h2 class="h3 mb-1" id="heroName">New participant</h2>
+              <p class="mb-2 opacity-75" id="heroMeta"></p>
+              <span class="badge text-bg-success d-none" id="badgeVerified"><i class="bi bi-patch-check me-1"></i>Verified</span>
+              <span class="badge text-bg-secondary d-none" id="badgeNew"><i class="bi bi-person-plus me-1"></i>Not registered</span>
+              <span class="badge text-bg-warning d-none" id="badgeEditing"><i class="bi bi-pencil me-1"></i><span id="badgeEditingText">Edit mode</span></span>
+            </div>
+            <div class="d-flex gap-2 align-self-md-start">
+              <button class="btn btn-light fw-semibold d-none" type="button" id="editBtn"><i class="bi bi-pencil me-1"></i>Edit profile</button>
+              <button class="btn btn-light fw-semibold d-none" type="submit" id="saveBtn"><i class="bi bi-check-lg me-1"></i><span id="saveText">Save</span></button>
+              <button class="btn btn-outline-light d-none" type="button" id="cancelBtn">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="alert d-none" id="msg" role="status"></div>
+
+        <div class="row g-4">
+          <div class="col-12">
+
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-person-vcard"></i></span>Personal information
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="full_name">Full name</label>
+                    <input class="form-control pf" id="full_name" name="full_name" type="text" placeholder="Full name as on your identity card" autocomplete="name" readonly tabindex="-1">
+                    <div class="invalid-feedback">Enter your full name.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="id_number">Matric no.</label>
+                    <input class="form-control pf" id="id_number" name="id_number" type="text" placeholder="e.g. 2023123456" readonly tabindex="-1">
+                    <div class="invalid-feedback">Enter your matric no.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="gender">Gender</label>
+                    <select class="form-select pf" id="gender" name="gender" tabindex="-1">
+                      <option value="" selected>Select gender</option>
+                      <option value="Lelaki">Male</option>
+                      <option value="Perempuan">Female</option>
+                    </select>
+                    <div class="invalid-feedback">Select your gender.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="email">Email</label>
+                    <input class="form-control pf" id="email" name="email" type="email" placeholder="e.g. name@student.edu.my" autocomplete="email" readonly tabindex="-1">
+                    <div class="invalid-feedback">Enter a valid email.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="phone">Phone no.</label>
+                    <input class="form-control pf" id="phone" name="phone" type="tel" placeholder="e.g. 012-3456789" autocomplete="tel" readonly tabindex="-1">
+                    <div class="invalid-feedback">Enter a valid phone no.</div>
+                  </div>
+                  <div class="col-sm-6 col-lg-4">
+                    <label class="pf-label" for="semester">Semester</label>
+                    <input class="form-control pf" id="semester" name="semester" type="number" min="1" max="5" placeholder="1 – 5" readonly tabindex="-1">
+                    <div class="invalid-feedback">Enter your semester (1 – 5).</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card section-card">
+              <div class="card-header fw-semibold d-flex align-items-center">
+                <span class="section-icon"><i class="bi bi-trophy"></i></span>Team &amp; sport
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="pf-label" for="fakulti">Faculty</label>
+                    <select class="form-select pf" id="fakulti" name="fakulti" tabindex="-1">
+                      <option value="" selected>Select faculty</option>
+                      <option value="Fakulti Sains Maklumat">Faculty of Information Science</option>
+                      <option value="Fakulti Filem, Teater dan Animasi">Faculty of Film, Theatre and Animation</option>
+                    </select>
+                    <div class="invalid-feedback">Select your faculty.</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="pf-label" for="program_code">Program code</label>
+                    <select class="form-select pf" id="program_code" name="program_code" tabindex="-1">
+                      <option value="" selected>Select a faculty first</option>
+                    </select>
+                    <div class="invalid-feedback">Select your program code.</div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="pf-label">Sport</div>
+                    <div class="form-control pf-sport d-flex flex-wrap align-items-center gap-2" id="sportDisplay"></div>
+                    <div class="form-text">Your sport is chosen under Sport Registration.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="profil.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 $host = 'localhost';
 $user = 'root';
 $pass = '';
-$db   = 'supro_registration_system';
+$db   = 'supro';
 
 $conn = mysqli_connect($host, $user, $pass, $db);
 

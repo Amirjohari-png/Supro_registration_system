@@ -1,0 +1,26 @@
+/* CSS khusus untuk fixture.php */
+.fixture-form-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+.btn-edit-fixture {
+  background-color: #f3effa;
+  color: #4f2d7f;
+  border: 1px solid #d5c5f0;
+  font-weight: 600;
+}
+
+.btn-edit-fixture:hover {
+  background-color: #4f2d7f;
+  color: #ffffff;
+}
+
+.vs-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6c757d;
+  margin: 0 0.25rem;
+}
