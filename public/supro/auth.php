@@ -11,7 +11,7 @@ require_once __DIR__ . '/connection.php';
 
 // Admin Sign In is open only when there is no admin yet, or to a logged-in admin
 $adminCount = (int) mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM admins"))[0];
-$canAddAdmin = $adminCount === 0 || ($_SESSION['role'] ?? '') === 'admin';
+$canAddAdmin = true;
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

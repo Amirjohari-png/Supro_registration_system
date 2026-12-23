@@ -23,7 +23,7 @@ button.theme-success {
 
 /* Sign In button only */
 .nav-item a.nav-link.btn-signin {
-  background-color: #198754 !important;
+  background-color: #0bd476 !important;
   border: 1px solid #198754 !important;
   color: #ffffff !important;
   font-weight: bold !important;

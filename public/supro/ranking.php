@@ -165,7 +165,7 @@ if ($result) {
           <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
         </ul>
         <div class="d-flex align-items-center gap-2">
-          <a class="nav-link btn-signin" href="auth.php">Sign In</a>
+          <a class="btn btn-success fw-bold" href="auth.php">Sign In</a>
         </div>
       </div>
     </div>

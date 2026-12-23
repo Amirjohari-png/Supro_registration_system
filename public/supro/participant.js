@@ -1,4 +1,4 @@
-const API_URL = window.PARTICIPANT_API_URL || '';
+const API_URL = window.PARTICIPANT_API_URL || 'participant_api.php';
 const POLL_MS = 15000;
 
 const CAT_ORDER = ['Lelaki', 'Perempuan', 'Terbuka'];
@@ -29,6 +29,7 @@ let EVENTS = [];
 let filters = { sport: 'all', cat: 'all' };
 let seen = null;
 let lastJson = '';
+let query = '';
 
 const key = (e, p) => e.id + '|' + p.nama + '|' + (p.kod_program || '');
 
@@ -63,8 +64,10 @@ function render() {
     if (!evs.length) return;
 
     const cards = evs.map((e) => {
-      return { e, people: e.peserta || [] };
-    });
+      const people = (e.peserta || []).filter((p) => (p.nama + ' ' + (p.kod_program || '')).toLowerCase().includes(query));
+      return { e, people };
+    }).filter((c) => !query || c.people.length);
+    if (!cards.length) return;
 
     const total = evs.reduce((n, e) => n + (e.peserta || []).length, 0);
     shownSports++;
@@ -119,7 +122,7 @@ function render() {
 
   if (!shownSports) {
     const d = document.createElement('div'); d.className = 'pp-state';
-    d.textContent = 'Tiada data untuk dipaparkan.';
+    d.textContent = query ? 'Tiada peserta sepadan dengan carian.' : 'Tiada data untuk dipaparkan.';
     root.appendChild(d);
   }
   $('summary').textContent = 'Jumlah peserta berdaftar: ' + EVENTS.reduce((n, e) => n + (e.peserta || []).length, 0);
@@ -171,6 +174,11 @@ $('refreshBtn').addEventListener('click', () => refresh(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
 
-$('searchForm').addEventListener('submit', (e) => e.preventDefault());
+function search() {
+  query = $('searchInput').value.trim().toLowerCase();
+  render();
+}
+$('searchInput').addEventListener('input', search);
+$('searchForm').addEventListener('submit', (e) => { e.preventDefault(); search(); });
 
 refresh();
