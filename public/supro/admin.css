@@ -1,4 +1,7 @@
-/* Admin SUPRO Stylesheet */
+ /* Admin SUPRO Stylesheet */
+:root {
+  color-scheme: light;
+}
 body {
   background-color: #f8f9fa;
 }
@@ -73,4 +76,106 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
+}
+
+/* style.css makes all nav links white, which hides them in the light sidebar */
+.sidebar .nav-item a.nav-link {
+  color: #333 !important;
+}
+
+.sidebar .nav-item a.nav-link.active {
+  color: #ffffff !important;
+}
+
+/* Same top bar on every admin page (some pages use Bootstrap 6) */
+.top-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 101px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.top-navbar .navbar-brand {
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+
+.top-navbar .btn-outline-light {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Close the sidebar (these pages use the class "collapsed") */
+.sidebar.collapsed {
+  display: none !important;
+}
+
+/* Keep menu items inside the sidebar, wrapping long names like the Dashboard */
+.sidebar .nav {
+  padding-left: 0;
+  padding-right: 0;
+  width: 100%;
+}
+
+.sidebar .nav-item {
+  width: 100%;
+}
+
+.sidebar .nav-item a.nav-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 10px 16px;
+  white-space: normal;
+  text-align: left;
+  border-radius: 0;
+}
+
+/* Top bar spacing and button sizes, matching the Dashboard */
+.top-navbar {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+.top-navbar #sidebarToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  margin: 0 16px 0 0 !important;
+  border-radius: 6px;
+}
+
+.top-navbar #sidebarToggle .bi {
+  font-size: 20px !important;
+}
+
+.top-navbar .vr {
+  width: 1px;
+  height: 24px;
+  margin: 0 8px !important;
+}
+
+.top-navbar .navbar-brand {
+  gap: 8px;
+  margin: 0 0 0 8px !important;
+}
+
+.top-navbar a.btn-sm {
+  height: 31px;
+  padding: 4px 8px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+
+/* Hide the divider line in the top bar */
+.top-navbar .vr {
+  display: none !important;
 }

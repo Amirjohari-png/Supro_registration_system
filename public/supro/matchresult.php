@@ -249,8 +249,32 @@ if ($result) {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="matchresult.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body class="ranking-page matchresult-page">
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar navbar-dark top-navbar border-bottom px-3 sticky-top">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-outline-light me-3" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <div class="vr mx-2 text-light opacity-50" style="height: 24px;"></div>
+
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="admin.html">
+        <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
+        <i>SUPRO</i>
+      </a>
+    </div>
+
+    <div>
+      <a href="index.html" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-box-arrow-right me-1"></i> Log out
+      </a>
+    </div>
+  </nav>
+
 
  <div class="d-flex">
     <!-- Left Sidebar -->
@@ -258,9 +282,6 @@ if ($result) {
       <ul class="nav flex-column pt-2">
         <li class="nav-item">
           <a class="nav-link" href="admin.html">Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="auth.php">Authentication &amp; Role Management</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="faculty_sport.php">Faculty &amp; Sport Set up</a>
@@ -660,5 +681,10 @@ if ($result) {
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('sidebarToggle').addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.toggle('d-none');
+  });
+</script>
 </body>
 </html>

@@ -1,4 +1,7 @@
 /*nav bahagian umum*/
+:root {
+  color-scheme: light;
+}
 nav.navbar {
   background-color: #4B0082 !important;
 }

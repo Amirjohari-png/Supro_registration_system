@@ -96,6 +96,7 @@ foreach ($students as $st) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="participant_admin.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
@@ -127,9 +128,6 @@ foreach ($students as $st) {
       <ul class="nav flex-column pt-2">
         <li class="nav-item">
           <a class="nav-link" href="admin.html">Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="auth.php">Authentication &amp; Role Management</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="faculty_sport.php">Faculty &amp; Sport Set up</a>

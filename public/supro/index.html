@@ -9,6 +9,7 @@
   <!-- Bootstrap 6 CSS (tambahan) -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
+  <style>:root { color-scheme: light; }</style>
 </head>
 
 <body>
@@ -29,20 +30,17 @@
         <ul class="navbar-nav me-auto mb-2 md:mb-0">
           <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="ranking.php">Ranking</a></li>
-          <li class="nav-item"><a class="nav-link" href="upcoming.html">Schedule</a></li>
+          <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
           <li class="nav-item"><a class="nav-link" href="upcoming.html">Upcoming Match</a></li>
           <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
         </ul>
         <div class="d-flex align-items-center gap-3">
-          <form class="d-flex" role="search">
-            <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-            <button class="btn-outline theme-success" type="submit">Search</button>
-          </form>
           <ul class="navbar-nav mb-2 md:mb-0"> 
             <li class="nav-item">
               <a class="nav-link btn-signin" href="auth.php">Sign In</a>
             </li>
           </ul>
+        </div>
       </div>
     </dialog>
   </div>
@@ -50,27 +48,6 @@
 
 <main class="container my-5">
 <!-- SUPRO_ANNOUNCEMENTS_START -->
-<section id="suproAnnouncements" class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-      <span class="badge rounded-pill mb-2 supro-badge">Info &amp; Hebahan Terkini</span>
-      <h2 class="h3 fw-bold mb-0">Pengumuman SUPRO</h2>
-    </div>
-  </div>
-  <div class="announcement-list">
-      <article class="announcement-card p-3 p-md-4 rounded-3 mb-3 bg-white shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <h3 class="h5 fw-bold mb-0 announcement-title">Hi</h3>
-          <span class="badge rounded-pill announcement-date-badge">22 Dec 2026, 03:54 AM</span>
-        </div>
-        <p class="mb-2 announcement-body">Test</p>
-        <small class="text-muted">Disiarkan oleh: <strong>admin</strong></small>
-      </article>
-  </div>
-</section>
-<!-- SUPRO_ANNOUNCEMENTS_END -->
-
-<!--ANNOUNCEMENTS_START -->
 <section id="suproAnnouncements" class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
@@ -105,7 +82,7 @@
       </article>
   </div>
 </section>
-<!-- ANNOUNCEMENTS_END -->
+<!-- SUPRO_ANNOUNCEMENTS_END -->
 
   <section class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
     <span class="badge rounded-pill mb-2 supro-badge">UiTM Campus Championship</span>

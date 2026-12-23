@@ -160,7 +160,7 @@ if ($result) {
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link active" aria-current="page" href="ranking.php">Ranking</a></li>
-          <li class="nav-item"><a class="nav-link" href="upcoming.html">Schedule</a></li>
+          <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
           <li class="nav-item"><a class="nav-link" href="upcoming.html">Upcoming Match</a></li>
           <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
         </ul>

@@ -246,22 +246,19 @@ $activeTab = in_array($tabParam, ['programs', 'sports'], true) ? $tabParam : 'sp
           <a class="nav-link" href="admin.html">Dashboard</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="auth.php">Authentication &amp; Role Management</a>
-        </li>
-        <li class="nav-item">
           <a class="nav-link active" href="faculty_sport.php">Faculty &amp; Sport Set up</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Fixture &amp; Schedule Generator</a>
+          <a class="nav-link" href="fixture.php">Fixture &amp; Schedule Generator</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Match Result</a>
+          <a class="nav-link" href="matchresult.php">Match Result</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Announcement</a>
+          <a class="nav-link" href="announcement.php">Announcement</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#">Participant List</a>
+          <a class="nav-link" href="participant_admin.php">Participant List</a>
         </li>
       </ul>
     </aside>

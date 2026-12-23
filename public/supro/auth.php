@@ -9,6 +9,11 @@ $selectedRole = $_POST['role'] ?? 'student';
 // Connect to the 'supro' database
 require_once __DIR__ . '/connection.php';
 
+// Admin Sign In is open only when there is no admin yet, or to a logged-in admin
+$adminCount = (int) mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM admins"))[0];
+$canAddAdmin = $adminCount === 0 || ($_SESSION['role'] ?? '') === 'admin';
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'login';
     $name = trim($_POST['username'] ?? '');
@@ -44,6 +49,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $message = 'Invalid ' . htmlspecialchars($role, ENT_QUOTES, 'UTF-8') . ' name or password.';
                 $messageType = 'danger';
+            }
+        }
+    } elseif ($action === 'admin_register' && $canAddAdmin) {
+        $activeTab = 'admin';
+        $messageType = 'danger';
+        $email = trim($_POST['email'] ?? '');
+        $jawatan = trim($_POST['jawatan'] ?? '');
+
+        if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
+            $message = 'Form expired. Please try again.';
+        } elseif ($name === '' || $jawatan === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
+            $message = 'Enter a name, valid email, position and a password of at least 8 characters.';
+        } elseif ($password !== ($_POST['confirm_password'] ?? '')) {
+            $message = 'Passwords do not match. Please try again.';
+        } else {
+            $checkStmt = mysqli_prepare($conn, "SELECT id FROM admins WHERE name = ? OR email = ? LIMIT 1");
+            mysqli_stmt_bind_param($checkStmt, 'ss', $name, $email);
+            mysqli_stmt_execute($checkStmt);
+
+            if (mysqli_fetch_assoc(mysqli_stmt_get_result($checkStmt))) {
+                $message = 'That admin name or email already exists.';
+            } else {
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $insertStmt = mysqli_prepare($conn, "INSERT INTO admins (name, email, password, jawatan) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($insertStmt, 'ssss', $name, $email, $hash, $jawatan);
+                mysqli_stmt_execute($insertStmt);
+                $message = 'Admin created. You can now log in as Admin.';
+                $messageType = 'success';
+                $selectedRole = 'admin';
+                $activeTab = 'login';
             }
         }
     } elseif ($action === 'register') {
@@ -109,6 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>.auth-tabs .auth-tab-btn { flex: 1; }</style>
 </head>
 <body class="auth-page">
 
@@ -124,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="ranking.php">Ranking</a></li>
-          <li class="nav-item"><a class="nav-link" href="upcoming.html">Schedule</a></li>
+          <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
           <li class="nav-item"><a class="nav-link" href="upcoming.html">Upcoming Match</a></li>
           <li class="nav-item"><a class="nav-link" href="participant.html">Participant</a></li>
         </ul>
@@ -153,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
         <?php endif; ?>
 
-        <div class="auth-tabs" role="tablist">
+        <div class="auth-tabs" role="tablist" style="display: flex;">
           <button
             type="button"
             id="tab-login"
@@ -168,8 +204,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             class="auth-tab-btn <?= $activeTab === 'signin' ? 'active' : '' ?>"
             onclick="switchAuthTab('signin')"
           >
-            Student Sign In
+            Sign In
           </button>
+          <?php if ($canAddAdmin): ?>
+          <button
+            type="button"
+            id="tab-admin"
+            class="auth-tab-btn <?= $activeTab === 'admin' ? 'active' : '' ?>"
+            onclick="switchAuthTab('admin')"
+          >
+            Sign In
+          </button>
+          <?php endif; ?>
         </div>
 
         <!-- LOGIN FORM (Student or Admin) -->
@@ -343,18 +389,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <button type="submit" class="btn btn-purple-primary">Register Student</button>
         </form>
 
+        <?php if ($canAddAdmin): ?>
+        <!-- ADMIN SIGN IN / REGISTER FORM -->
+        <form
+          id="form-admin"
+          action=""
+          method="POST"
+          style="display: <?= $activeTab === 'admin' ? 'block' : 'none' ?>;"
+        >
+          <input type="hidden" name="action" value="admin_register">
+          <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+
+          <span class="badge rounded-pill text-bg-light border mb-2">Admin Account Only</span>
+          <div class="mb-3">
+            <label for="adm-name" class="form-label">Admin Name</label>
+            <div class="input-wrap">
+              <i class="bi bi-person input-icon-left"></i>
+              <input type="text" id="adm-name" name="username" class="form-control purple-input no-toggle" placeholder="Enter admin name" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="adm-email" class="form-label">Admin Email</label>
+            <div class="input-wrap">
+              <i class="bi bi-envelope input-icon-left"></i>
+              <input type="email" id="adm-email" name="email" class="form-control purple-input no-toggle" placeholder="Enter admin email" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="adm-jawatan" class="form-label">Position (Jawatan)</label>
+            <div class="input-wrap">
+              <i class="bi bi-briefcase input-icon-left"></i>
+              <input type="text" id="adm-jawatan" name="jawatan" class="form-control purple-input no-toggle" placeholder="Enter admin position" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="adm-pass" class="form-label">Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock input-icon-left"></i>
+              <input type="password" id="adm-pass" name="password" class="form-control purple-input" placeholder="Create a password" minlength="8" required>
+              <button type="button" class="toggle-pass-btn" aria-label="Toggle password visibility" onclick="togglePass('adm-pass', 'adm-pass-eye')">
+                <i class="bi bi-eye" id="adm-pass-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="adm-confirm" class="form-label">Re-enter Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-shield-lock input-icon-left"></i>
+              <input type="password" id="adm-confirm" name="confirm_password" class="form-control purple-input" placeholder="Re-enter your password" minlength="8" required>
+              <button type="button" class="toggle-pass-btn" aria-label="Toggle password visibility" onclick="togglePass('adm-confirm', 'adm-confirm-eye')">
+                <i class="bi bi-eye" id="adm-confirm-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-purple-primary">Register Admin</button>
+        </form>
+        <?php endif; ?>
+
       </div>
     </div>
   </div>
 
   <script>
     function switchAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
-      document.getElementById('form-signin').style.display = isLogin ? 'none' : 'block';
-      document.getElementById('tab-login').classList.toggle('active', isLogin);
-      document.getElementById('tab-signin').classList.toggle('active', !isLogin);
+      ['login', 'signin', 'admin'].forEach(name => {
+        const form = document.getElementById('form-' + name);
+        if (!form) return;
+        form.style.display = name === tab ? 'block' : 'none';
+        document.getElementById('tab-' + name).classList.toggle('active', name === tab);
+      });
     }
+
+    // Show only the sign-in tab that matches "Login As"
+    const roleSelect = document.getElementById('login-role');
+    function showSignInFor(role) {
+      document.getElementById('tab-signin').style.display = role === 'student' ? '' : 'none';
+      const adminTab = document.getElementById('tab-admin');
+      if (adminTab) adminTab.style.display = role === 'admin' ? '' : 'none';
+    }
+    roleSelect.addEventListener('change', () => showSignInFor(roleSelect.value));
+    showSignInFor(<?= $activeTab === 'admin' ? "'admin'" : ($activeTab === 'signin' ? "'student'" : 'roleSelect.value') ?>);
 
     function togglePass(inputId, iconId) {
       const input = document.getElementById(inputId);
