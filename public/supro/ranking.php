@@ -255,6 +255,15 @@ if ($result) {
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <?php
+    $courseCounts = [];
+    $countSql = "SELECT UPPER(TRIM(course_code)) AS code, COUNT(DISTINCT user_id) AS total
+                 FROM profile_acc_info WHERE TRIM(course_code) <> '' GROUP BY code";
+    foreach (mysqli_query($conn, $countSql) as $r) {
+        $courseCounts[$r['code']] = (int) $r['total'];
+    }
+  ?>
+  <script>window.courseCounts = <?= json_encode((object) $courseCounts, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
   <script src="ranking.js"></script>
   <script>
     const FACULTIES = <?= json_encode(FACULTIES, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -549,9 +558,8 @@ if ($result) {
                   <div class="ranking-chart-card">
                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
                       <span class="ranking-chart-heading">
-                        <i class="bi bi-bar-chart-line-fill text-success me-1"></i>Standings Overview
+                        <i class="bi bi-bar-chart-line-fill text-success me-1"></i>Participants by Course
                       </span>
-                      <span class="badge bg-light text-secondary border">Rank 1 = Top</span>
                     </div>
                     <div class="ranking-chart-canvas-wrap">
                       <canvas id="${canvasId}"></canvas>

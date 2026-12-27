@@ -20,12 +20,9 @@ function renderRankingBarChart(canvasId, standings) {
   const canvas = document.getElementById(canvasId);
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const maxRank = Math.max(4, ...standings.map((r) => Number(r.finalRank) || 1));
   const labels = standings.map((row) => row.team);
-  const barHeights = standings.map((row) => {
-    const r = Number(row.finalRank) || 1;
-    return Math.max(1, (maxRank + 1) - r);
-  });
+  const counts = window.courseCounts || {};
+  const totals = labels.map((team) => Number(counts[String(team).trim().toUpperCase()]) || 0);
   const barColors = standings.map((row) => getColorForRank(Number(row.finalRank) || 1));
 
   const chart = new Chart(canvas.getContext('2d'), {
@@ -34,8 +31,8 @@ function renderRankingBarChart(canvasId, standings) {
       labels,
       datasets: [
         {
-          label: 'Ranking',
-          data: barHeights,
+          label: 'Participants',
+          data: totals,
           backgroundColor: barColors,
           borderRadius: 3,
           maxBarThickness: 52
@@ -52,9 +49,7 @@ function renderRankingBarChart(canvasId, standings) {
         tooltip: {
           callbacks: {
             label: (ctx) => {
-              const row = standings[ctx.dataIndex];
-              if (!row) return '';
-              return `Rank ${row.finalRank} — ${row.team} (${row.wonText} | ${row.lostText})`;
+              return `${ctx.parsed.y} participant(s)`;
             }
           }
         }
@@ -82,24 +77,17 @@ function renderRankingBarChart(canvasId, standings) {
           }
         },
         y: {
-          min: 0,
-          max: maxRank,
+          beginAtZero: true,
           title: {
             display: true,
-            text: 'Ranking',
-            align: 'end',
+            text: 'Participants',
             color: '#241e38',
             font: { size: 13, weight: '700' }
           },
           ticks: {
-            stepSize: 1,
+            precision: 0,
             color: '#1e1a2d',
-            font: { size: 12, weight: '600' },
-            callback: (val) => {
-              const num = Number(val);
-              if (!Number.isInteger(num) || num <= 0 || num > maxRank) return '';
-              return String((maxRank + 1) - num);
-            }
+            font: { size: 12, weight: '600' }
           },
           grid: {
             display: false

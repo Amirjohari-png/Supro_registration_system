@@ -137,6 +137,21 @@ if (!$conn) {
                 $statusError = true;
                 mysqli_stmt_close($stmt);
             }
+        } elseif ($action === 'delete_program') {
+            $progId = (int)($_POST['program_id'] ?? 0);
+
+            if ($progId > 0) {
+                $stmt = mysqli_prepare($conn, "DELETE FROM admin_program_setup WHERE id = ?");
+                mysqli_stmt_bind_param($stmt, 'i', $progId);
+                if (mysqli_stmt_execute($stmt)) {
+                    mysqli_stmt_close($stmt);
+                    header('Location: faculty_sport.php?tab=programs&msg=prog_deleted');
+                    exit;
+                }
+                $statusMessage = 'Ralat DELETE program: ' . mysqli_stmt_error($stmt);
+                $statusError = true;
+                mysqli_stmt_close($stmt);
+            }
         } elseif ($action === 'toggle_program') {
             $progId = (int)($_POST['program_id'] ?? 0);
             $nextActive = ((int)($_POST['next_active'] ?? 1)) === 1 ? 1 : 0;
@@ -163,6 +178,7 @@ if (!$conn) {
         if ($_GET['msg'] === 'deleted') $statusMessage = 'Rekod sukan berjaya dipadam daripada admin_sukan_setup.';
         if ($_GET['msg'] === 'prog_added') $statusMessage = 'Program berjaya ditambah ke admin_program_setup.';
         if ($_GET['msg'] === 'prog_toggled') $statusMessage = 'Status program berjaya dikemas kini.';
+        if ($_GET['msg'] === 'prog_deleted') $statusMessage = 'Program berjaya dipadam.';
     }
 }
 
@@ -416,6 +432,11 @@ $activeTab = in_array($tabParam, ['programs', 'sports'], true) ? $tabParam : 'sp
                               <button type="submit" class="btn btn-sm btn-outline-secondary">
                                 <?= $p['active'] ? 'Deactivate' : 'Activate' ?>
                               </button>
+                            </form>
+                            <form method="POST" action="faculty_sport.php" class="d-inline ms-1" onsubmit="return confirm('Padam program ini?');">
+                              <input type="hidden" name="action" value="delete_program">
+                              <input type="hidden" name="program_id" value="<?= (int)$p['id'] ?>">
+                              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                           </td>
                         </tr>

@@ -602,10 +602,10 @@ if (isset($conn) && ($conn instanceof mysqli)) {
                       >
                         Edit
                       </button>
-                      <form method="POST" action="" class="d-inline" onsubmit="return confirm('Padam jadual perlawanan ini?');">
+                      <form method="POST" action="" class="d-inline" onsubmit="return confirm('Delete this match schedule?');">
                         <input type="hidden" name="form_mode" value="delete">
                         <input type="hidden" name="fixture_id" value="<?= (int) $fix['id'] ?>">
-                        <button type="submit" class="btn btn-sm btn-outline-danger px-2">Padam</button>
+                        <button type="submit" class="btn-outline theme-danger btn-sm px-2">Delete</button>
                       </form>
                     </td>
                   </tr>

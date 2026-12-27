@@ -110,6 +110,17 @@ foreach ($categories as $catItem) {
 }
 
 // Handle Score Submission (INSERT or UPDATE in keputusan_perlawanan without jadual_perlawanan_id)
+// Delete one saved result
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+    $deleteId = (int) $_POST['delete_id'];
+    $stmt = mysqli_prepare($conn, "DELETE FROM keputusan_perlawanan WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, 'i', $deleteId);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    header('Location: matchresult.php');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acaraSukanId = isset($_POST['acara_sukan_id']) ? (int)$_POST['acara_sukan_id'] : 0;
     $isEditMode   = isset($_POST['is_edit_mode']) && $_POST['is_edit_mode'] === '1';
@@ -635,6 +646,10 @@ if ($result) {
                 >
                   Edit Score
                 </button>
+                <form method="POST" action="matchresult.php" class="d-inline ms-1" onsubmit="return confirm('Delete this match result?');">
+                  <input type="hidden" name="delete_id" value="${Number(item.id)}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
               </td>
             </tr>
           `;
