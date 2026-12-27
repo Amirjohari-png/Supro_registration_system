@@ -1,4 +1,15 @@
-/*nav bahagian umum*/
+/*nav bahagian homepage mobile*/
+/* Make the three-line icon white */
+.navbar-toggler .navbar-toggler-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* Small screens: dark menu links inside the white panel */
+@media (max-width: 767.98px) {
+  .drawer .nav-item a.nav-link:not(.btn-signin) {
+    color: #2e1065 !important;
+  }
+}
 :root {
   color-scheme: light;
 }

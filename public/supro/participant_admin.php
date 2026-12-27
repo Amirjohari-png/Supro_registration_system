@@ -64,14 +64,8 @@ if (!isset($conn) || !($conn instanceof mysqli) || mysqli_connect_errno()) {
             $codeSet[$row['course_code']] = true;
 
             $matchCode = ($selectedCode === 'ALL' || $row['course_code'] === $selectedCode);
-            $needle = mb_strtolower($searchQuery, 'UTF-8');
-            $matchSearch = ($needle === '')
-                || mb_strpos(mb_strtolower($row['nama_pelajar'], 'UTF-8'), $needle) !== false
-                || mb_strpos(mb_strtolower($row['course_code'], 'UTF-8'), $needle) !== false
-                || mb_strpos(mb_strtolower($row['no_matrik'], 'UTF-8'), $needle) !== false
-                || mb_strpos(mb_strtolower($row['email'], 'UTF-8'), $needle) !== false;
 
-            if ($matchCode && $matchSearch) {
+            if ($matchCode) { // name search is done in the browser
                 $students[] = $row;
             }
         }
@@ -230,7 +224,7 @@ foreach ($students as $st) {
                       <?php foreach ($groupStudents as $idx => $st): ?>
                         <?php
                           $uid = (int) $st['user_id'];
-                          $profileUrl = 'profil.html?user_id=' . $uid;
+                          $profileUrl = 'view_student.php?id=' . $uid;
                         ?>
                         <tr>
                           <td class="text-center text-muted"><?= $idx + 1 ?></td>
@@ -254,11 +248,36 @@ foreach ($students as $st) {
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
+        <div id="noMatch" class="bg-white p-4 rounded-3 shadow-sm border text-center text-muted" hidden>
+          Tiada peserta sepadan dengan carian.
+        </div>
       </section>
     </main>
   </div>
 
   <script>
+    // Search as you type: name, course code or matric number
+    const searchBox = document.getElementById('searchStudent');
+    function filterStudents() {
+      const word = searchBox.value.trim().toLowerCase();
+      document.querySelectorAll('.participant-course-section').forEach(section => {
+        let shown = 0;
+        section.querySelectorAll('tbody tr').forEach(row => {
+          // first three columns after "#": name + course code, matric no.
+          const text = (row.cells[1].textContent + ' ' + row.cells[2].textContent).toLowerCase();
+          row.hidden = !text.includes(word);
+          if (!row.hidden) shown++;
+        });
+        section.hidden = shown === 0;
+      });
+      document.getElementById('noMatch').hidden =
+        !!document.querySelector('.participant-course-section:not([hidden])') ||
+        !document.querySelector('.participant-course-section');
+    }
+    searchBox.addEventListener('input', filterStudents);
+    searchBox.form.addEventListener('submit', event => event.preventDefault());
+    filterStudents();
+
     document.getElementById('sidebarToggle')?.addEventListener('click', function () {
       document.getElementById('sidebar')?.classList.toggle('collapsed');
     });
