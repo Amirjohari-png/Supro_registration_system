@@ -8,6 +8,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/connection.php';
 
+const FIXTURE_COURSE_CODES = [
+    'SI260', 'SI261', 'SI262', 'SI263',
+    'FF238', 'FF240', 'FF235', 'FF232',
+];
+
 $alertMessage = '';
 $alertType = 'info';
 
@@ -33,7 +38,6 @@ function getDayLabel(string $dateStr): string {
     $enDay = date('l', $ts);
     return $days[$enDay] ?? $enDay;
 }
-
 
 function syncScheduleHtml(mysqli $conn, string $scheduleFilePath = __DIR__ . '/schedule.html', ?string &$reason = null): bool {
     $reason = null;
@@ -299,6 +303,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($conn) && ($conn instanceof m
         if ($acaraSukanId <= 0 || $pasukanA === '' || $pasukanB === '' || $tarikh === '' || $masa === '' || $lokasi === '') {
             $alertMessage = 'Sila lengkapkan semua maklumat jadual perlawanan.';
             $alertType = 'danger';
+        } elseif (strcasecmp($pasukanA, $pasukanB) === 0) {
+            $alertMessage = 'Pasukan A dan Pasukan B mestilah berbeza.';
+            $alertType = 'danger';
         } else {
             if ($mode === 'update' && $fixtureId > 0) {
                 $stmt = mysqli_prepare(
@@ -420,7 +427,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage Fixture - SUPRO UiTM</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fixture.css">
@@ -441,7 +448,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="admin.html">
         <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
         <i>SUPRO</i>
-<span class="slogan">| Unity Through Sports</span>
+        <span class="slogan">| Unity Through Sports</span>
       </a>
     </div>
 
@@ -486,7 +493,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
             <p class="text-muted mb-0">Kemaskini tarikh, hari, masa, gelanggang dan tambah perlawanan baharu ke jadual rasmi.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <a href="upcoming.html" class="btn btn-supro-purple btn-sm px-3 py-2">Lihat Schedule &rarr;</a>
+            <a href="schedule.html" class="btn btn-supro-purple btn-sm px-3 py-2">Lihat Schedule &rarr;</a>
             <a href="upcoming.html" class="btn btn-outline-secondary btn-sm px-3 py-2">Lihat Upcoming &rarr;</a>
           </div>
         </div>
@@ -507,8 +514,8 @@ if (isset($conn) && ($conn instanceof mysqli)) {
           <input type="hidden" name="form_mode" id="formMode" value="create">
           <input type="hidden" name="fixture_id" id="fixtureId" value="">
 
-          <div class="row g-3">
-            <div class="col-md-4">
+          <div class="fixture-form-grid">
+            <div class="fixture-field fixture-field-sport">
               <label for="acaraSukanId" class="form-label fw-semibold">Acara Sukan</label>
               <select name="acara_sukan_id" id="acaraSukanId" class="form-select" required>
                 <option value="">-- Pilih Acara Sukan --</option>
@@ -520,39 +527,55 @@ if (isset($conn) && ($conn instanceof mysqli)) {
               </select>
             </div>
 
-            <div class="col-md-4">
-              <label for="pasukanA" class="form-label fw-semibold">Pasukan A</label>
-              <input type="text" name="pasukan_a" id="pasukanA" class="form-control" placeholder="Contoh: SI262 / SI260" required>
+            <div class="fixture-field fixture-field-team">
+              <label for="pasukanASelect" class="form-label fw-semibold">Pasukan A</label>
+              <select id="pasukanASelect" class="form-select" onchange="syncTeamInput('A')" required>
+                <?php foreach (FIXTURE_COURSE_CODES as $code): ?>
+                  <option value="<?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>
+                  </option>
+                <?php endforeach; ?>
+                <option value="__OTHER__">Lain-lain (Manual)...</option>
+              </select>
+              <input type="text" name="pasukan_a" id="pasukanA" class="form-control mt-1 d-none" maxlength="40" value="SI260" placeholder="Taip pasukan A">
             </div>
 
-            <div class="col-md-4">
-              <label for="pasukanB" class="form-label fw-semibold">Pasukan B</label>
-              <input type="text" name="pasukan_b" id="pasukanB" class="form-control" placeholder="Contoh: SI261 / SI263" required>
+            <div class="fixture-field fixture-field-team">
+              <label for="pasukanBSelect" class="form-label fw-semibold">Pasukan B</label>
+              <select id="pasukanBSelect" class="form-select" onchange="syncTeamInput('B')" required>
+                <?php foreach (FIXTURE_COURSE_CODES as $code): ?>
+                  <option value="<?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>
+                  </option>
+                <?php endforeach; ?>
+                <option value="__OTHER__">Lain-lain (Manual)...</option>
+              </select>
+              <input type="text" name="pasukan_b" id="pasukanB" class="form-control mt-1 d-none" maxlength="40" value="SI261" placeholder="Taip pasukan B">
             </div>
 
-            <div class="col-md-3">
+            <div class="fixture-field fixture-field-stage">
+              <label for="peringkatInput" class="form-label fw-semibold">Peringkat</label>
+              <input type="text" name="peringkat" id="peringkatInput" class="form-control" maxlength="40" value="Kumpulan" required>
+            </div>
+
+            <div class="fixture-field fixture-field-day">
+              <label for="hariPreview" class="form-label fw-semibold">Hari</label>
+              <input type="text" id="hariPreview" class="form-control bg-light" readonly placeholder="Auto">
+            </div>
+
+            <div class="fixture-field fixture-field-date">
               <label for="tarikhInput" class="form-label fw-semibold">Tarikh</label>
               <input type="date" name="tarikh" id="tarikhInput" class="form-control" required onchange="updateDayPreview()">
             </div>
 
-            <div class="col-md-3">
-              <label for="hariPreview" class="form-label fw-semibold">Hari</label>
-              <input type="text" id="hariPreview" class="form-control bg-light" readonly placeholder="Auto dari tarikh">
-            </div>
-
-            <div class="col-md-3">
+            <div class="fixture-field fixture-field-time">
               <label for="masaInput" class="form-label fw-semibold">Masa</label>
               <input type="time" name="masa" id="masaInput" class="form-control" required>
             </div>
 
-            <div class="col-md-3">
-              <label for="peringkatInput" class="form-label fw-semibold">Peringkat</label>
-              <input type="text" name="peringkat" id="peringkatInput" class="form-control" value="Peringkat Kumpulan" required>
-            </div>
-
-            <div class="col-md-12">
+            <div class="fixture-field fixture-field-venue">
               <label for="lokasiInput" class="form-label fw-semibold">Lokasi / Gelanggang</label>
-              <input type="text" name="lokasi" id="lokasiInput" class="form-control" placeholder="Contoh: Gelanggang Futsal, Pusat Sukan" required>
+              <input type="text" name="lokasi" id="lokasiInput" class="form-control" maxlength="80" placeholder="Pusat Sukan" required>
             </div>
           </div>
 
@@ -622,6 +645,40 @@ if (isset($conn) && ($conn instanceof mysqli)) {
 
 <script>
   const malayDays = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+  const COURSE_CODES = <?= json_encode(FIXTURE_COURSE_CODES, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+
+  function setTeamValue(side, value) {
+    const select = document.getElementById('pasukan' + side + 'Select');
+    const input = document.getElementById('pasukan' + side);
+    const clean = (value || '').trim();
+
+    if (COURSE_CODES.includes(clean)) {
+      select.value = clean;
+      input.value = clean;
+      input.classList.add('d-none');
+    } else if (clean !== '') {
+      select.value = '__OTHER__';
+      input.value = clean;
+      input.classList.remove('d-none');
+    } else {
+      const fallback = side === 'A' ? 'SI260' : 'SI261';
+      select.value = fallback;
+      input.value = fallback;
+      input.classList.add('d-none');
+    }
+  }
+
+  function syncTeamInput(side) {
+    const select = document.getElementById('pasukan' + side + 'Select');
+    const input = document.getElementById('pasukan' + side);
+    if (select.value === '__OTHER__') {
+      input.classList.remove('d-none');
+      input.focus();
+    } else {
+      input.classList.add('d-none');
+      input.value = select.value;
+    }
+  }
 
   function updateDayPreview() {
     const val = document.getElementById('tarikhInput').value;
@@ -639,8 +696,8 @@ if (isset($conn) && ($conn instanceof mysqli)) {
     document.getElementById('formMode').value = 'update';
     document.getElementById('fixtureId').value = data.id;
     document.getElementById('acaraSukanId').value = data.acara_sukan_id;
-    document.getElementById('pasukanA').value = data.pasukan_a;
-    document.getElementById('pasukanB').value = data.pasukan_b;
+    setTeamValue('A', data.pasukan_a);
+    setTeamValue('B', data.pasukan_b);
     document.getElementById('tarikhInput').value = data.tarikh;
     document.getElementById('masaInput').value = (data.masa || '').slice(0, 5);
     document.getElementById('peringkatInput').value = data.peringkat || 'Peringkat Kumpulan';
@@ -659,17 +716,32 @@ if (isset($conn) && ($conn instanceof mysqli)) {
     document.getElementById('formMode').value = 'create';
     document.getElementById('fixtureId').value = '';
     document.getElementById('hariPreview').value = '';
+    setTeamValue('A', 'SI260');
+    setTeamValue('B', 'SI261');
     document.getElementById('formTitle').textContent = 'Tambah Jadual Perlawanan Baharu';
     document.getElementById('submitBtn').textContent = 'Simpan Jadual Baharu';
     document.getElementById('cancelEditBtn').classList.add('d-none');
   }
 
+  document.getElementById('fixtureForm').addEventListener('submit', function () {
+    ['A', 'B'].forEach(side => {
+      const select = document.getElementById('pasukan' + side + 'Select');
+      const input = document.getElementById('pasukan' + side);
+      if (select.value !== '__OTHER__') {
+        input.value = select.value;
+      }
+    });
+  });
+
   document.getElementById('sidebarToggle')?.addEventListener('click', function () {
     document.getElementById('sidebar')?.classList.toggle('collapsed');
   });
+
+  setTeamValue('A', 'SI260');
+  setTeamValue('B', 'SI261');
 </script>
 
-<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <footer class="footer-supro py-3">
     <div class="container text-center">
       <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>

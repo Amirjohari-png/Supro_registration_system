@@ -1,9 +1,81 @@
-/* CSS khusus untuk fixture.php */
+
+main.container,
+.supro-intro {
+  margin-top: 0 !important;
+  padding-top: 1.25rem !important;
+}
+
+@media (min-width: 768px) {
+  .supro-intro {
+    padding-top: 1.75rem !important;
+  }
+}
 .fixture-form-card {
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 0.75rem;
   padding: 1.5rem;
+}
+
+.fixture-form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.fixture-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fixture-field-sport {
+  flex: 1 1 220px;
+  max-width: 260px;
+}
+
+.fixture-field-team {
+  flex: 0 1 140px;
+  max-width: 140px;
+}
+
+.fixture-field-stage {
+  flex: 0 1 150px;
+  max-width: 150px;
+}
+
+.fixture-field-day {
+  flex: 0 1 110px;
+  max-width: 110px;
+}
+
+.fixture-field-date {
+  flex: 0 1 165px;
+  max-width: 165px;
+}
+
+.fixture-field-time {
+  flex: 0 1 140px;
+  max-width: 140px;
+}
+
+.fixture-field-venue {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+
+@media (max-width: 767.98px) {
+  .fixture-field-sport,
+  .fixture-field-team,
+  .fixture-field-stage,
+  .fixture-field-day,
+  .fixture-field-date,
+  .fixture-field-time,
+  .fixture-field-venue {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
 }
 
 .btn-edit-fixture {
