@@ -12,16 +12,101 @@ $alertMessage = '';
 $alertType = 'info';
 $students = [];
 $courseCodes = [];
+$faculties = [];
+$sports = [];
+
 $selectedCode = strtoupper(trim($_GET['course_code'] ?? 'ALL'));
-if ($selectedCode === '') {
+if ($selectedCode === '' || $selectedCode === 'ALL') {
     $selectedCode = 'ALL';
 }
+
+$selectedFaculty = trim($_GET['fakulti'] ?? 'ALL');
+if ($selectedFaculty === '') {
+    $selectedFaculty = 'ALL';
+}
+
+$selectedSport = trim($_GET['sukan'] ?? 'ALL');
+if ($selectedSport === '') {
+    $selectedSport = 'ALL';
+}
+
+$selectedMatchStatus = strtoupper(trim($_GET['status_perlawanan'] ?? 'ALL'));
+if (!in_array($selectedMatchStatus, ['ALL', 'MENANG', 'KALAH', 'SERI', 'TIADA REKOD'], true)) {
+    $selectedMatchStatus = 'ALL';
+}
+
+$sortBy = strtolower(trim($_GET['sort_by'] ?? 'course_code'));
+if (!in_array($sortBy, ['course_code', 'fakulti', 'sukan', 'nama'], true)) {
+    $sortBy = 'course_code';
+}
+
+$sortDir = strtolower(trim($_GET['sort_dir'] ?? 'asc'));
+if (!in_array($sortDir, ['asc', 'desc'], true)) {
+    $sortDir = 'asc';
+}
+
 $searchQuery = trim($_GET['q'] ?? '');
+
+
+function loadMatchRecordsByCourse(mysqli $conn): array {
+    $records = [];
+    $sql = "SELECT id, skor_a, skor_b, pemenang, catatan FROM keputusan_perlawanan ORDER BY id ASC";
+    $res = mysqli_query($conn, $sql);
+    if (!$res) {
+        return $records;
+    }
+
+    while ($row = mysqli_fetch_assoc($res)) {
+        $notes = (string) ($row['catatan'] ?? '');
+        $winner = trim((string) ($row['pemenang'] ?? ''));
+        $courseA = '';
+        $courseB = '';
+
+        if (preg_match('/\[Courses:\s*([^\]]+)\]/i', $notes, $m)) {
+            $parts = preg_split('/\s+vs\s+/i', trim($m[1]));
+            if (is_array($parts) && count($parts) === 2) {
+                $courseA = strtoupper(trim($parts[0]));
+                $courseB = strtoupper(trim($parts[1]));
+            }
+        }
+
+        if ($courseA === '' || $courseB === '') {
+            continue;
+        }
+
+        $winnerUpper = strtoupper($winner);
+        $isDraw = ($winnerUpper === 'DRAW' || $winnerUpper === 'SERI' || $winner === '');
+
+        foreach ([['code' => $courseA, 'opp' => $courseB], ['code' => $courseB, 'opp' => $courseA]] as $side) {
+            $code = $side['code'];
+            $opp = $side['opp'];
+            if ($isDraw) {
+                $outcome = 'SERI';
+            } elseif ($winnerUpper === $code) {
+                $outcome = 'MENANG';
+            } elseif ($winnerUpper === $opp) {
+                $outcome = 'KALAH';
+            } else {
+                $outcome = 'SERI';
+            }
+
+            $records[$code][] = [
+                'outcome' => $outcome,
+                'score'   => (int) $row['skor_a'] . '-' . (int) $row['skor_b'],
+                'opp'     => $opp,
+            ];
+        }
+    }
+
+    return $records;
+}
 
 if (!isset($conn) || !($conn instanceof mysqli) || mysqli_connect_errno()) {
     $alertMessage = 'Sambungan database (<code>$conn</code>) tidak aktif. Semak fail <code>connection.php</code>.';
     $alertType = 'warning';
 } else {
+    $matchByCourse = loadMatchRecordsByCourse($conn);
+
     $sql = "SELECT u.id AS user_id,
                    u.name AS nama_pelajar,
                    u.no_matrik,
@@ -57,26 +142,114 @@ if (!isset($conn) || !($conn instanceof mysqli) || mysqli_connect_errno()) {
         $alertType = 'danger';
     } else {
         $codeSet = [];
+        $facultySet = [];
+        $sportSet = [];
+
         while ($row = mysqli_fetch_assoc($res)) {
             $row['user_id'] = (int) $row['user_id'];
             $row['course_code'] = strtoupper(trim($row['course_code'] ?: 'TIADA KOD'));
+            $row['fakulti'] = trim($row['fakulti'] ?: '-');
             $row['sukan_berdaftar'] = $row['sukan_berdaftar'] ?: '-';
+
             $codeSet[$row['course_code']] = true;
+            if ($row['fakulti'] !== '-') {
+                $facultySet[$row['fakulti']] = true;
+            }
+
+            $sportList = [];
+            if ($row['sukan_berdaftar'] !== '-') {
+                foreach (explode(', ', $row['sukan_berdaftar']) as $sp) {
+                    $spTrim = trim($sp);
+                    if ($spTrim !== '') {
+                        $sportList[] = $spTrim;
+                        $sportSet[$spTrim] = true;
+                    }
+                }
+            }
+
+            $courseMatches = $matchByCourse[$row['course_code']] ?? [];
+            $winCount = 0;
+            $lossCount = 0;
+            $drawCount = 0;
+            foreach ($courseMatches as $mRec) {
+                if ($mRec['outcome'] === 'MENANG') $winCount++;
+                elseif ($mRec['outcome'] === 'KALAH') $lossCount++;
+                else $drawCount++;
+            }
+
+            if ($winCount + $lossCount + $drawCount === 0) {
+                $statusLabel = 'Tiada Rekod';
+                $statusKey = 'TIADA REKOD';
+                $statusRingkas = 'Tiada Rekod';
+            } elseif ($winCount > 0 && $lossCount === 0) {
+                $statusLabel = 'Menang';
+                $statusKey = 'MENANG';
+                $statusRingkas = "Menang ({$winCount}M" . ($drawCount > 0 ? " {$drawCount}S" : '') . ')';
+            } elseif ($lossCount > 0 && $winCount === 0) {
+                $statusLabel = 'Kalah';
+                $statusKey = 'KALAH';
+                $statusRingkas = "Kalah ({$lossCount}K" . ($drawCount > 0 ? " {$drawCount}S" : '') . ')';
+            } elseif ($winCount > 0 && $lossCount > 0) {
+                $statusLabel = 'Menang / Kalah';
+                $statusKey = 'MENANG';
+                $statusRingkas = "{$winCount}M / {$lossCount}K" . ($drawCount > 0 ? " / {$drawCount}S" : '');
+            } else {
+                $statusLabel = 'Seri';
+                $statusKey = 'SERI';
+                $statusRingkas = "Seri ({$drawCount}S)";
+            }
+
+            $row['status_perlawanan_label'] = $statusLabel;
+            $row['status_perlawanan_key'] = $statusKey;
+            $row['status_perlawanan_ringkas'] = $statusRingkas;
 
             $matchCode = ($selectedCode === 'ALL' || $row['course_code'] === $selectedCode);
+            $matchFaculty = ($selectedFaculty === 'ALL' || strcasecmp($row['fakulti'], $selectedFaculty) === 0);
+            $matchSport = ($selectedSport === 'ALL' || in_array($selectedSport, $sportList, true));
+            $matchStatus = ($selectedMatchStatus === 'ALL' || $row['status_perlawanan_key'] === $selectedMatchStatus);
 
-            if ($matchCode) { // name search is done in the browser
+            $matchSearch = true;
+            if ($searchQuery !== '') {
+                $haystack = strtolower($row['nama_pelajar'] . ' ' . $row['course_code'] . ' ' . $row['no_matrik'] . ' ' . $row['fakulti'] . ' ' . $row['sukan_berdaftar']);
+                $matchSearch = str_contains($haystack, strtolower($searchQuery));
+            }
+
+            if ($matchCode && $matchFaculty && $matchSport && $matchStatus && $matchSearch) {
                 $students[] = $row;
             }
         }
+
         $courseCodes = array_keys($codeSet);
         sort($courseCodes, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $faculties = array_keys($facultySet);
+        sort($faculties, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $sports = array_keys($sportSet);
+        sort($sports, SORT_NATURAL | SORT_FLAG_CASE);
     }
 }
 
-$groupedByCode = [];
+$multiplier = ($sortDir === 'desc') ? -1 : 1;
+usort($students, static function (array $a, array $b) use ($sortBy, $multiplier): int {
+    $cmp = match ($sortBy) {
+        'fakulti' => strnatcasecmp($a['fakulti'], $b['fakulti']) ?: strnatcasecmp($a['course_code'], $b['course_code']) ?: strnatcasecmp($a['nama_pelajar'], $b['nama_pelajar']),
+        'sukan'   => strnatcasecmp($a['sukan_berdaftar'], $b['sukan_berdaftar']) ?: strnatcasecmp($a['nama_pelajar'], $b['nama_pelajar']),
+        'nama'    => strnatcasecmp($a['nama_pelajar'], $b['nama_pelajar']),
+        default   => strnatcasecmp($a['course_code'], $b['course_code']) ?: strnatcasecmp($a['nama_pelajar'], $b['nama_pelajar']),
+    };
+    return $cmp * $multiplier;
+});
+
+$groupedSections = [];
 foreach ($students as $st) {
-    $groupedByCode[$st['course_code']][] = $st;
+    $groupKey = match ($sortBy) {
+        'fakulti' => 'Fakulti: ' . $st['fakulti'],
+        'sukan'   => 'Sukan: ' . $st['sukan_berdaftar'],
+        'nama'    => 'Senarai Peserta (Mengikut Nama)',
+        default   => 'Course Code: ' . $st['course_code'],
+    };
+    $groupedSections[$groupKey][] = $st;
 }
 ?>
 <!DOCTYPE html>
@@ -86,7 +259,7 @@ foreach ($students as $st) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Senarai Peserta Mengikut Course Code - SUPRO UiTM</title>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="participant_admin.css">
@@ -107,7 +280,7 @@ foreach ($students as $st) {
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="admin.html">
         <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
         <i>SUPRO</i>
-<span class="slogan">| Unity Through Sports</span>
+        <span class="slogan">| Unity Through Sports</span>
       </a>
     </div>
 
@@ -143,15 +316,18 @@ foreach ($students as $st) {
       </ul>
     </aside>
 
-    <main class="container my-5 flex-grow-1">
-      <section class="supro-intro p-4 p-md-5 rounded-4 shadow-sm border">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <main class="container my-4 flex-grow-1">
+      <section class="supro-intro p-4 p-md-4 rounded-4 shadow-sm border">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3 no-print">
           <div>
             <span class="badge rounded-pill mb-2 supro-badge">Admin Rekod Peserta</span>
             <h1 class="h3 fw-bold mb-1">Senarai Peserta Mengikut Course Code</h1>
-            <p class="text-muted mb-0">Nama pelajar dan course code daripada profil disusun mengikut course code.</p>
+            <p class="text-muted mb-0">Tapis, susun mengikut sukan/fakulti/course code, semak status perlawanan dan cetak senarai.</p>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-dark btn-sm px-3 py-2" onclick="printStudentList()">
+              <i class="bi bi-printer me-1"></i> Print Senarai
+            </button>
             <a href="participant.html" class="btn btn-outline-secondary btn-sm px-3 py-2">Lihat Senarai Participant &rarr;</a>
             <span class="badge rounded-pill participant-course-badge px-3 py-2">
               Jumlah Peserta: <?= count($students) ?>
@@ -160,17 +336,29 @@ foreach ($students as $st) {
         </div>
 
         <?php if ($alertMessage !== ''): ?>
-          <div class="alert alert-<?= htmlspecialchars($alertType, ENT_QUOTES, 'UTF-8') ?>" role="alert">
+          <div class="alert alert-<?= htmlspecialchars($alertType, ENT_QUOTES, 'UTF-8') ?> no-print" role="alert">
             <?= $alertMessage ?>
           </div>
         <?php endif; ?>
 
-        <!-- FILTER COURSE CODE & CARIAN -->
-        <form method="GET" action="" class="row g-2 mb-4 bg-white p-3 rounded-3 shadow-sm border align-items-end">
-          <div class="col-md-4">
-            <label for="filterCode" class="form-label small fw-semibold mb-1"> Course Code</label>
+        <!-- FILTER, SORT & CARIAN -->
+        <form method="GET" action="" id="filterForm" class="row g-2 mb-4 bg-white p-3 rounded-3 shadow-sm border align-items-end no-print">
+          <div class="col-md-3">
+            <label for="filterFaculty" class="form-label small fw-semibold mb-1">Fakulti</label>
+            <select name="fakulti" id="filterFaculty" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="ALL" <?= $selectedFaculty === 'ALL' ? 'selected' : '' ?>>Semua Fakulti</option>
+              <?php foreach ($faculties as $facItem): ?>
+                <option value="<?= htmlspecialchars($facItem, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedFaculty === $facItem ? 'selected' : '' ?>>
+                  <?= htmlspecialchars($facItem, ENT_QUOTES, 'UTF-8') ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label for="filterCode" class="form-label small fw-semibold mb-1">Course Code</label>
             <select name="course_code" id="filterCode" class="form-select form-select-sm" onchange="this.form.submit()">
-              <option value="all" <?= $selectedCode === 'ALL' ? 'selected' : '' ?>>Semua Course Code</option>
+              <option value="ALL" <?= $selectedCode === 'ALL' ? 'selected' : '' ?>>Semua Course Code</option>
               <?php foreach ($courseCodes as $codeItem): ?>
                 <option value="<?= htmlspecialchars($codeItem, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedCode === $codeItem ? 'selected' : '' ?>>
                   <?= htmlspecialchars($codeItem, ENT_QUOTES, 'UTF-8') ?>
@@ -179,8 +367,49 @@ foreach ($students as $st) {
             </select>
           </div>
 
-          <div class="col-md-8">
-            <label for="searchStudent" class="form-label small fw-semibold mb-1">Cari Nama / Course Code / No. Matrik</label>
+          <div class="col-md-3">
+            <label for="filterSport" class="form-label small fw-semibold mb-1">Sukan</label>
+            <select name="sukan" id="filterSport" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="ALL" <?= $selectedSport === 'ALL' ? 'selected' : '' ?>>Semua Sukan</option>
+              <?php foreach ($sports as $spItem): ?>
+                <option value="<?= htmlspecialchars($spItem, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedSport === $spItem ? 'selected' : '' ?>>
+                  <?= htmlspecialchars($spItem, ENT_QUOTES, 'UTF-8') ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label for="filterStatus" class="form-label small fw-semibold mb-1">Status Perlawanan</label>
+            <select name="status_perlawanan" id="filterStatus" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="ALL" <?= $selectedMatchStatus === 'ALL' ? 'selected' : '' ?>>Semua Status</option>
+              <option value="MENANG" <?= $selectedMatchStatus === 'MENANG' ? 'selected' : '' ?>>Menang</option>
+              <option value="KALAH" <?= $selectedMatchStatus === 'KALAH' ? 'selected' : '' ?>>Kalah</option>
+              <option value="SERI" <?= $selectedMatchStatus === 'SERI' ? 'selected' : '' ?>>Seri</option>
+              <option value="TIADA REKOD" <?= $selectedMatchStatus === 'TIADA REKOD' ? 'selected' : '' ?>>Tiada Rekod</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label for="sortBy" class="form-label small fw-semibold mb-1">Sort Mengikut</label>
+            <select name="sort_by" id="sortBy" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="course_code" <?= $sortBy === 'course_code' ? 'selected' : '' ?>>Course Code</option>
+              <option value="fakulti" <?= $sortBy === 'fakulti' ? 'selected' : '' ?>>Fakulti</option>
+              <option value="sukan" <?= $sortBy === 'sukan' ? 'selected' : '' ?>>Sukan</option>
+              <option value="nama" <?= $sortBy === 'nama' ? 'selected' : '' ?>>Nama Pelajar</option>
+            </select>
+          </div>
+
+          <div class="col-md-2">
+            <label for="sortDir" class="form-label small fw-semibold mb-1">Arah Sort</label>
+            <select name="sort_dir" id="sortDir" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="asc" <?= $sortDir === 'asc' ? 'selected' : '' ?>>A - Z (Asc)</option>
+              <option value="desc" <?= $sortDir === 'desc' ? 'selected' : '' ?>>Z - A (Desc)</option>
+            </select>
+          </div>
+
+          <div class="col-md-7">
+            <label for="searchStudent" class="form-label small fw-semibold mb-1">Cari Nama / Course Code / Fakulti / No. Matrik</label>
             <div class="d-flex flex-nowrap gap-2">
               <input
                 type="text"
@@ -188,103 +417,188 @@ foreach ($students as $st) {
                 id="searchStudent"
                 class="form-control form-control-sm"
                 value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>"
-                placeholder="Contoh: Ahmad / SI260 / 2023123456"
+                placeholder="Contoh: Ahmad / SI260 / Fakulti Sains Maklumat"
               >
+              <button type="submit" class="btn btn-primary btn-sm px-3 text-nowrap">Cari</button>
               <a href="participant_admin.php" class="btn btn-outline-secondary btn-sm px-3 text-nowrap">Reset</a>
             </div>
           </div>
         </form>
 
-        <!-- SENARAI PESERTA DIBAHAGIKAN MENGIKUT COURSE CODE -->
-        <?php if (empty($groupedByCode)): ?>
-          <div class="bg-white p-4 rounded-3 shadow-sm border text-center text-muted">
-            Tiada rekod peserta ditemui untuk tapisan semasa.
-          </div>
-        <?php else: ?>
-          <div class="d-flex flex-column gap-4">
-            <?php foreach ($groupedByCode as $codeGroup => $groupStudents): ?>
-              <div class="participant-course-section shadow-sm">
-                <div class="participant-course-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                  <h2 class="h5 fw-bold mb-0">Course Code: <?= htmlspecialchars($codeGroup, ENT_QUOTES, 'UTF-8') ?></h2>
-                  <span class="badge rounded-pill participant-course-badge px-3 py-1">
-                    <?= count($groupStudents) ?> Peserta
-                  </span>
-                </div>
+        <!-- SENARAI PESERTA (BAHAGIAN YANG DICETAK SAHAJA) -->
+        <div id="printStudentList">
+          <?php if (empty($groupedSections)): ?>
+            <div class="bg-white p-4 rounded-3 shadow-sm border text-center text-muted">
+              Tiada rekod peserta ditemui untuk tapisan semasa.
+            </div>
+          <?php else: ?>
+            <div class="d-flex flex-column gap-4">
+              <?php foreach ($groupedSections as $sectionTitle => $groupStudents): ?>
+                <div class="participant-course-section shadow-sm">
+                  <div class="participant-course-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h5 fw-bold mb-0"><?= htmlspecialchars($sectionTitle, ENT_QUOTES, 'UTF-8') ?></h2>
+                    <span class="badge rounded-pill participant-course-badge px-3 py-1">
+                      <?= count($groupStudents) ?> Peserta
+                    </span>
+                  </div>
 
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0 supro-table">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="text-center">#</th>
-                        <th scope="col">Nama Pelajar &amp; Course Code</th>
-                        <th scope="col">No. Matrik</th>
-                        <th scope="col">Sukan Berdaftar</th>
-                        <th scope="col" class="text-center">Profil</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <?php foreach ($groupStudents as $idx => $st): ?>
-                        <?php
-                          $uid = (int) $st['user_id'];
-                          $profileUrl = 'view_student.php?id=' . $uid;
-                        ?>
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 supro-table">
+                      <thead>
                         <tr>
-                          <td class="text-center text-muted"><?= $idx + 1 ?></td>
-                          <td>
-                            <span class="fw-bold"><?= htmlspecialchars($st['nama_pelajar'], ENT_QUOTES, 'UTF-8') ?></span>
-                            <span class="badge rounded-pill participant-course-badge ms-2"><?= htmlspecialchars($st['course_code'], ENT_QUOTES, 'UTF-8') ?></span>
-                          </td>
-                          <td><small class="text-muted"><?= htmlspecialchars($st['no_matrik'], ENT_QUOTES, 'UTF-8') ?></small></td>
-                          <td><small><?= htmlspecialchars($st['sukan_berdaftar'], ENT_QUOTES, 'UTF-8') ?></small></td>
-                          <td class="text-center">
-                            <a href="<?= htmlspecialchars($profileUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-view-profile px-3">
-                              Lihat Profil
-                            </a>
-                          </td>
+                          <th scope="col" class="text-center">#</th>
+                          <th scope="col">Nama Pelajar &amp; Course Code</th>
+                          <th scope="col">Fakulti</th>
+                          <th scope="col">No. Matrik</th>
+                          <th scope="col">Sukan Berdaftar</th>
+                          <th scope="col" class="text-center">Status Perlawanan</th>
+                          <th scope="col" class="text-center no-print">Profil</th>
                         </tr>
-                      <?php endforeach; ?>
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        <?php foreach ($groupStudents as $idx => $st): ?>
+                          <?php
+                            $uid = (int) $st['user_id'];
+                            $profileUrl = 'view_student.php?id=' . $uid;
+                            $badgeClass = match ($st['status_perlawanan_key']) {
+                                'MENANG' => 'match-status-win',
+                                'KALAH'  => 'match-status-loss',
+                                'SERI'   => 'match-status-draw',
+                                default  => 'match-status-none',
+                            };
+                          ?>
+                          <tr>
+                            <td class="text-center text-muted"><?= $idx + 1 ?></td>
+                            <td>
+                              <span class="fw-bold"><?= htmlspecialchars($st['nama_pelajar'], ENT_QUOTES, 'UTF-8') ?></span>
+                              <span class="badge rounded-pill participant-course-badge ms-2"><?= htmlspecialchars($st['course_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </td>
+                            <td><small><?= htmlspecialchars($st['fakulti'], ENT_QUOTES, 'UTF-8') ?></small></td>
+                            <td><small class="text-muted"><?= htmlspecialchars($st['no_matrik'], ENT_QUOTES, 'UTF-8') ?></small></td>
+                            <td><small><?= htmlspecialchars($st['sukan_berdaftar'], ENT_QUOTES, 'UTF-8') ?></small></td>
+                            <td class="text-center">
+                              <span class="match-status-badge <?= $badgeClass ?>">
+                                <?= htmlspecialchars($st['status_perlawanan_ringkas'], ENT_QUOTES, 'UTF-8') ?>
+                              </span>
+                            </td>
+                            <td class="text-center no-print">
+                              <a href="<?= htmlspecialchars($profileUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-view-profile px-3">
+                                Lihat Profil
+                              </a>
+                            </td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
-        <div id="noMatch" class="bg-white p-4 rounded-3 shadow-sm border text-center text-muted" hidden>
-          Tiada peserta sepadan dengan carian.
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
         </div>
       </section>
     </main>
   </div>
 
   <script>
-    // Search as you type: name, course code or matric number
-    const searchBox = document.getElementById('searchStudent');
-    function filterStudents() {
-      const word = searchBox.value.trim().toLowerCase();
-      document.querySelectorAll('.participant-course-section').forEach(section => {
-        let shown = 0;
-        section.querySelectorAll('tbody tr').forEach(row => {
-          // first three columns after "#": name + course code, matric no.
-          const text = (row.cells[1].textContent + ' ' + row.cells[2].textContent).toLowerCase();
-          row.hidden = !text.includes(word);
-          if (!row.hidden) shown++;
-        });
-        section.hidden = shown === 0;
-      });
-      document.getElementById('noMatch').hidden =
-        !!document.querySelector('.participant-course-section:not([hidden])') ||
-        !document.querySelector('.participant-course-section');
+    function printStudentList() {
+      const target = document.getElementById('printStudentList');
+      if (!target) {
+        window.print();
+        return;
+      }
+
+      document.getElementById('suproPrintFrame')?.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'suproPrintFrame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const clone = target.cloneNode(true);
+      clone.querySelectorAll('.no-print, th:last-child, td:last-child').forEach(el => el.remove());
+
+      const frameWin = iframe.contentWindow;
+      const doc = frameWin.document;
+      doc.open();
+      doc.write(`
+        <!DOCTYPE html>
+        <html lang="ms">
+        <head>
+          <meta charset="UTF-8">
+          <title>Senarai Peserta - SUPRO UiTM</title>
+          <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+          <style>
+            body {
+              background: #ffffff !important;
+              padding: 16px;
+              font-family: system-ui, -apple-system, sans-serif;
+            }
+            .participant-course-section {
+              border: 1px solid #e5e7eb;
+              border-radius: 12px;
+              padding: 16px 20px;
+              margin-bottom: 16px;
+              break-inside: avoid;
+            }
+            .participant-course-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              border-bottom: 1px solid #ede9fe;
+              padding-bottom: 10px;
+              margin-bottom: 12px;
+            }
+            .participant-course-badge {
+              background-color: #f0e9ff;
+              color: #4f2d7f;
+              font-weight: 600;
+              padding: 4px 10px;
+              border-radius: 999px;
+              font-size: 0.8rem;
+            }
+            .match-status-badge {
+              font-size: 0.75rem;
+              font-weight: 600;
+              padding: 4px 10px;
+              border-radius: 999px;
+              display: inline-block;
+            }
+            .match-status-win { background-color: #dcfce7; color: #166534; }
+            .match-status-loss { background-color: #fee2e2; color: #991b1b; }
+            .match-status-draw { background-color: #fef3c7; color: #92400e; }
+            .match-status-none { background-color: #f3f4f6; color: #4b5563; }
+          </style>
+        </head>
+        <body>
+          ${clone.innerHTML}
+        </body>
+        </html>
+      `);
+      doc.close();
+
+      let printed = false;
+      const triggerPrint = () => {
+        if (printed || !iframe.contentWindow) return;
+        printed = true;
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      };
+
+      iframe.onload = () => setTimeout(triggerPrint, 200);
+      setTimeout(triggerPrint, 600);
     }
-    searchBox.addEventListener('input', filterStudents);
-    searchBox.form.addEventListener('submit', event => event.preventDefault());
-    filterStudents();
 
     document.getElementById('sidebarToggle')?.addEventListener('click', function () {
       document.getElementById('sidebar')?.classList.toggle('collapsed');
     });
   </script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <footer class="footer-supro py-3">
     <div class="container text-center">
       <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>

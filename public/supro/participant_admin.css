@@ -1,4 +1,3 @@
-/* CSS khusus untuk participant_admin.php */
 .participant-course-section {
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
@@ -28,4 +27,45 @@
 .btn-view-profile:hover {
   background-color: #4f2d7f;
   color: #ffffff;
+}
+
+.match-status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.match-status-win {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.match-status-loss {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.match-status-draw {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.match-status-none {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+@media print {
+  .top-navbar,
+  .sidebar,
+  .no-print,
+  .footer-supro {
+    display: none !important;
+  }
+
+  .participant-course-section {
+    break-inside: avoid;
+  }
 }
