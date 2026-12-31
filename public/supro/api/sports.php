@@ -27,7 +27,7 @@ function supro_all_courses(): array
 
 $rows = q_all(
     $conn,
-    'SELECT a.id, a.nama_acara, a.kategori, a.status,
+    'SELECT a.id, a.nama_acara, a.kategori, a.status, a.kuota_peserta,
             (SELECT COUNT(*)
              FROM pilih_sukan ps
              WHERE ps.acara_sukan_id = a.id
@@ -42,7 +42,7 @@ foreach ($rows as $r) {
     $eventId = (int) $r['id'];
     $name = (string) $r['nama_acara'];
     $category = (string) $r['kategori'];
-    $quota = supro_event_quota($name, $category);
+    $quota = supro_event_quota($name, $category) ?: (int) $r['kuota_peserta'];
     $courseQuota = [];
 
     foreach (supro_all_courses() as $course) {

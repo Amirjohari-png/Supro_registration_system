@@ -54,7 +54,7 @@ try {
 
     $event = q_one(
         $conn,
-        'SELECT id, nama_acara, kategori, status
+        'SELECT id, nama_acara, kategori, status, kuota_peserta
          FROM acara_sukan
          WHERE id = ?
          FOR UPDATE',
@@ -118,7 +118,8 @@ try {
         );
     }
 
-    $quota = supro_event_quota($event['nama_acara'], $event['kategori']);
+    // new sports use the limit set by the admin
+    $quota = supro_event_quota($event['nama_acara'], $event['kategori']) ?: (int) $event['kuota_peserta'];
     if ($quota <= 0) {
         $conn->rollback();
         fail('Quota has not been configured for this sport.', 409);

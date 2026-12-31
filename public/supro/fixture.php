@@ -441,6 +441,7 @@ if (isset($conn) && ($conn instanceof mysqli)) {
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="admin.html">
         <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
         <i>SUPRO</i>
+<span class="slogan">| Unity Through Sports</span>
       </a>
     </div>
 

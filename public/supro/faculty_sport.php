@@ -103,6 +103,11 @@ if (!$conn) {
             $sportId = (int)($_POST['sport_id'] ?? 0);
 
             if ($sportId > 0) {
+                // close the student event too (kept so existing registrations are not lost)
+                $close = mysqli_prepare($conn, "UPDATE acara_sukan a JOIN admin_sukan_setup s ON s.acara_sukan_id = a.id SET a.status = 'Tutup' WHERE s.sport_id = ?");
+                mysqli_stmt_bind_param($close, 'i', $sportId);
+                mysqli_stmt_execute($close);
+
                 $stmt = mysqli_prepare($conn, "DELETE FROM admin_sukan_setup WHERE sport_id = ?");
                 mysqli_stmt_bind_param($stmt, 'i', $sportId);
                 if (mysqli_stmt_execute($stmt)) {
@@ -182,6 +187,11 @@ if (!$conn) {
     }
 }
 
+if ($conn) {
+    require_once __DIR__ . '/sync_sport.php';
+    syncSports($conn);
+}
+
 $programs = [];
 if ($conn) {
     $resProg = mysqli_query($conn, "SELECT id, program_code, program_name, contingent_manager, is_active FROM admin_program_setup ORDER BY id ASC");
@@ -246,6 +256,7 @@ $activeTab = in_array($tabParam, ['programs', 'sports'], true) ? $tabParam : 'sp
       <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 ms-2" href="admin.html">
         <img src="logo.png" alt="SUPRO Logo" class="brand-logo">
         <i>SUPRO</i>
+<span class="slogan">| Unity Through Sports</span>
       </a>
     </div>
     <div>
