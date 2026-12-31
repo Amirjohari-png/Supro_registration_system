@@ -91,6 +91,7 @@ foreach ($students as $st) {
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="participant_admin.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body>
 
@@ -283,5 +284,10 @@ foreach ($students as $st) {
     });
   </script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -145,6 +145,7 @@ if ($result) {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="ranking.css">
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body class="ranking-page">
 
@@ -625,5 +626,10 @@ if ($result) {
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>

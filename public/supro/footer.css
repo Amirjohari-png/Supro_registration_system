@@ -1,0 +1,17 @@
+/*footer*/
+body {
+  padding-bottom: 64px;
+}
+
+footer.footer-supro {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1020;
+  margin: 0 !important;
+  background-color: #4B0082 !important;
+  color: #ffffff;
+  text-align: center;
+}
+/**/

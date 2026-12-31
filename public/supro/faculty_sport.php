@@ -232,6 +232,7 @@ $activeTab = in_array($tabParam, ['programs', 'sports'], true) ? $tabParam : 'sp
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body>
   <nav class="navbar navbar-dark top-navbar border-bottom px-3 sticky-top">
@@ -542,5 +543,10 @@ $activeTab = in_array($tabParam, ['programs', 'sports'], true) ? $tabParam : 'sp
       new bootstrap.Modal(document.getElementById('sportModal')).show();
     }
   </script>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>

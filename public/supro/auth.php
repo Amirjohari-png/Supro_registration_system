@@ -9,7 +9,7 @@ $selectedRole = $_POST['role'] ?? 'student';
 // Connect to the 'supro' database
 require_once __DIR__ . '/connection.php';
 
-// Admin Sign In is open only when there is no admin yet, or to a logged-in admin
+// Admin Sign Up is open only when there is no admin yet, or to a logged-in admin
 $adminCount = (int) mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM admins"))[0];
 $canAddAdmin = true;
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -138,13 +138,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SUPRO Portal — Sign In & Register</title>
+  <title>SUPRO Portal — Sign up & Register</title>
 
   <!-- Bootstrap 5 CSS & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>.auth-tabs .auth-tab-btn { flex: 1; }</style>
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body class="auth-page">
 
@@ -204,7 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             class="auth-tab-btn <?= $activeTab === 'signin' ? 'active' : '' ?>"
             onclick="switchAuthTab('signin')"
           >
-            Sign In
+            Sign up
           </button>
           <?php if ($canAddAdmin): ?>
           <button
@@ -213,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             class="auth-tab-btn <?= $activeTab === 'admin' ? 'active' : '' ?>"
             onclick="switchAuthTab('admin')"
           >
-            Sign In
+            Sign up
           </button>
           <?php endif; ?>
         </div>
@@ -285,7 +286,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <button type="submit" class="btn btn-purple-primary">Login</button>
         </form>
 
-        <!-- STUDENT-ONLY SIGN IN / REGISTER FORM -->
+        <!-- STUDENT-ONLY SIGN UP / REGISTER FORM -->
         <form
           id="form-signin"
           action=""
@@ -390,7 +391,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <?php if ($canAddAdmin): ?>
-        <!-- ADMIN SIGN IN / REGISTER FORM -->
+        <!-- ADMIN SIGN UP / REGISTER FORM -->
         <form
           id="form-admin"
           action=""
@@ -482,5 +483,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>

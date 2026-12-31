@@ -37,6 +37,7 @@ $details = !$user ? [] : [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Profile - SUPRO</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body class="bg-light">
   <main class="container py-4" style="max-width: 640px;">
@@ -57,5 +58,10 @@ $details = !$user ? [] : [
       </div>
     </div>
   </main>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -261,6 +261,7 @@ if ($result) {
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="matchresult.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="footer.css">
 </head>
 <body class="ranking-page matchresult-page">
 
@@ -701,5 +702,10 @@ if ($result) {
     document.querySelector('.sidebar').classList.toggle('d-none');
   });
 </script>
+  <footer class="footer-supro py-3">
+    <div class="container text-center">
+      <span class="small">© 2026 SUPRO — Sukan Antara Program (UiTM). All rights reserved.</span>
+    </div>
+  </footer>
 </body>
 </html>
